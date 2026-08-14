@@ -1,7 +1,6 @@
 import numpy as np
 import pandas as pd
 import pandas.testing as pdt
-import pytest
 
 from src.analysis.bootstrap import cluster_bootstrap
 from src.analysis.descriptives import summarize_descriptives
@@ -129,9 +128,16 @@ def test_grouped_permutation_test_is_deterministic() -> None:
     assert first.loc[0, "n_permutations"] == 99
 
 
-def test_grouped_label_permutation_rejects_varying_labels_within_task() -> None:
+def test_grouped_label_permutation_moves_varying_profiles_as_whole_blocks() -> None:
     frame = _cluster_frame()
     frame.loc[1, "resolved"] = 1
 
-    with pytest.raises(ValueError, match="one label per group"):
-        permute_grouped_labels(frame, rng=np.random.default_rng(1))
+    permuted = permute_grouped_labels(frame, rng=np.random.default_rng(1))
+
+    original_profiles = sorted(
+        tuple(group["resolved"]) for _, group in frame.groupby("instance_id", sort=True)
+    )
+    permuted_profiles = sorted(
+        tuple(group["resolved"]) for _, group in permuted.groupby("instance_id", sort=True)
+    )
+    assert permuted_profiles == original_profiles

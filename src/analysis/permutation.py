@@ -27,19 +27,17 @@ def permute_grouped_labels(
         raise KeyError(f"Missing columns: {', '.join(missing)}")
     if frame[group_column].isna().any() or frame[label_column].isna().any():
         raise ValueError("Group and label columns cannot contain missing values")
-    labels_per_group = frame.groupby(group_column, sort=True, dropna=False)[label_column].nunique(
-        dropna=False
-    )
-    if (labels_per_group != 1).any():
-        raise ValueError("Grouped-label permutation requires one label per group")
-
     rng = np.random.default_rng(random_state) if rng is None else rng
-    group_labels = frame.groupby(group_column, sort=True, dropna=False)[label_column].first()
-    shuffled = group_labels.to_numpy(copy=True)
-    rng.shuffle(shuffled)
-    mapping = dict(zip(group_labels.index, shuffled))
     result = frame.copy()
-    result[label_column] = result[group_column].map(mapping)
+    groups = [group for _, group in frame.groupby(group_column, sort=True, dropna=False)]
+    groups_by_size: dict[int, list[pd.DataFrame]] = {}
+    for group in groups:
+        groups_by_size.setdefault(len(group), []).append(group)
+    for same_size_groups in groups_by_size.values():
+        donor_order = rng.permutation(len(same_size_groups))
+        for recipient, donor_index in zip(same_size_groups, donor_order):
+            donor_labels = same_size_groups[int(donor_index)][label_column].to_numpy()
+            result.loc[recipient.index, label_column] = donor_labels
     return result
 
 

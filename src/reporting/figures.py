@@ -2,7 +2,11 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
+
+_LOCAL_CACHE = Path(__file__).resolve().parents[2] / ".agenttrace" / "matplotlib"
+os.environ.setdefault("MPLCONFIGDIR", str(_LOCAL_CACHE))
 
 import matplotlib
 from matplotlib.backends.backend_agg import FigureCanvasAgg
