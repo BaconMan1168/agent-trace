@@ -67,6 +67,7 @@ def package_versions() -> dict[str, str]:
         "pandas",
         "pyarrow",
         "PyYAML",
+        "pytest",
         "scikit-learn",
         "scipy",
         "statsmodels",
