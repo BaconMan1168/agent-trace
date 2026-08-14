@@ -1,7 +1,7 @@
 # AgentTrace
 ## Interpretable Early-Warning Signals for Coding-Agent Failure
 
-**Status:** research plan / implementation-ready repository scaffold  
+**Status:** runnable pipeline / experiment not yet executed  
 **Primary dataset:** NVIDIA Open-SWE-Traces  
 **Compute requirement:** free hosted CPU only  
 **Local model training:** none  
@@ -170,18 +170,19 @@ AgentTrace/
 │   ├── 10_literature_positioning.md
 │   ├── 11_reporting_and_portfolio.md
 │   ├── 12_kaggle_execution_runbook.md
-│   └── 13_limitations_and_threats.md
+│   ├── 13_limitations_and_threats.md
+│   └── 14_setup_checklist.md
+├── src/                         # importable pipeline and analysis code
+├── tests/                       # parser, leakage, statistics, and model tests
 ├── notebooks/
+│   ├── 00_kaggle_run.ipynb
+│   ├── 01_results.ipynb
 │   └── README.md
 ├── data/
 │   └── .gitkeep
 ├── artifacts/
 │   └── .gitkeep
-└── .private/                    # intentionally Git-ignored
-    ├── AGENT_EXECUTION.md
-    ├── QUALITY_GATES.md
-    ├── DECISIONS.md
-    └── AGENT_HANDOFF_PROMPT.md
+└── .private/                    # optional local notes; intentionally Git-ignored
 ```
 
 ## Expected final portfolio signal

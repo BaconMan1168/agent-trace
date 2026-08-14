@@ -19,7 +19,8 @@ This repository is intentionally organized so a coding agent can implement it se
 13. **`docs/11_reporting_and_portfolio.md`** — final report/README/resume presentation.
 14. **`docs/12_kaggle_execution_runbook.md`** — exact free-hosted-compute workflow.
 15. **`docs/13_limitations_and_threats.md`** — limitations that must be acknowledged.
-16. **`CITATIONS.md`** — research and official technical sources supporting the design.
+16. **`docs/14_setup_checklist.md`** — exact local verification and Kaggle handoff.
+17. **`CITATIONS.md`** — research and official technical sources supporting the design.
 
 ## Machine-readable controls
 
@@ -30,14 +31,14 @@ This repository is intentionally organized so a coding agent can implement it se
 
 ## Private coding-agent implementation material
 
-The following files are present in this research-plan bundle so you can hand them to a coding agent locally, but `.gitignore` excludes the entire `.private/` directory from the public repository:
+The optional `.private/` directory is excluded from the public repository and may contain local implementation notes such as:
 
 - `.private/AGENT_EXECUTION.md`
 - `.private/QUALITY_GATES.md`
 - `.private/DECISIONS.md`
 - `.private/AGENT_HANDOFF_PROMPT.md`
 
-They contain implementation sequencing, acceptance tests, and local agent instructions. Excluding them is repository hygiene; public research claims must remain accurate and reproducible.
+If used, they may contain implementation sequencing, acceptance tests, and local agent instructions. Excluding them is repository hygiene; public research claims must remain accurate and reproducible.
 
 ## Hard stop conditions
 
