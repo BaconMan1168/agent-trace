@@ -4,7 +4,7 @@ import pandas as pd
 import pandas.testing as pdt
 import pytest
 
-from src.features.build_prefix_features import build_prefix_features
+from src.features.build_prefix_features import attach_trajectory_metadata, build_prefix_features
 
 
 def _events() -> pd.DataFrame:
@@ -114,3 +114,20 @@ def test_rejects_noncanonical_event_indices() -> None:
 
     with pytest.raises(ValueError, match="contiguous and one-based"):
         build_prefix_features(events, checkpoints=[3])
+
+
+def test_metadata_is_attached_after_prefix_aggregation() -> None:
+    features = build_prefix_features(_events(), checkpoints=[3])
+    index = pd.DataFrame(
+        {
+            "trajectory_id": ["trace-1"],
+            "instance_id": ["task-1"],
+            "domain": ["openhands_minimax_m25"],
+            "resolved": [1],
+        }
+    )
+
+    result = attach_trajectory_metadata(features, index)
+
+    assert result.loc[0, "instance_id"] == "task-1"
+    assert result.loc[0, "resolved"] == 1

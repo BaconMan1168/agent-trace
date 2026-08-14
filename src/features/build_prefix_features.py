@@ -180,6 +180,43 @@ def build_prefix_features(
     ) if rows else pd.DataFrame()
 
 
+def attach_trajectory_metadata(
+    features: pd.DataFrame, trajectory_index: pd.DataFrame
+) -> pd.DataFrame:
+    """Attach static covariates and outcome after prefix aggregation."""
+    if features.empty:
+        return features.copy()
+    if "trajectory_id" not in trajectory_index:
+        raise ValueError("trajectory index is missing trajectory_id")
+    if trajectory_index["trajectory_id"].duplicated().any():
+        raise ValueError("trajectory index must have unique trajectory_id values")
+    metadata_columns = [
+        column
+        for column in (
+            "trajectory_id",
+            "instance_id",
+            "repo",
+            "language",
+            "category",
+            "model_family",
+            "scaffold",
+            "domain",
+            "resolved",
+            "parse_confidence",
+        )
+        if column in trajectory_index
+    ]
+    result = features.merge(
+        trajectory_index[metadata_columns],
+        on="trajectory_id",
+        how="left",
+        validate="many_to_one",
+    )
+    if "instance_id" in result and result["instance_id"].isna().any():
+        raise ValueError("prefix features contain trajectory IDs absent from the index")
+    return result
+
+
 def _dev_fixture() -> pd.DataFrame:
     return pd.DataFrame(
         {
@@ -196,6 +233,7 @@ def _dev_fixture() -> pd.DataFrame:
 def _parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input", nargs="?", type=Path, help="Normalized events parquet file")
+    parser.add_argument("--trajectory-index", type=Path, help="Static metadata/outcome parquet")
     parser.add_argument("--output", type=Path, help="Output parquet file (prints JSON if omitted)")
     parser.add_argument("--checkpoints", nargs="+", type=int, default=list(DEFAULT_CHECKPOINTS))
     parser.add_argument("--dev-mode", action="store_true", help="Use a tiny fixture when input is omitted")
@@ -208,6 +246,8 @@ def main() -> None:
         raise SystemExit("an input parquet path is required unless --dev-mode is set")
     events = _dev_fixture() if args.input is None else pd.read_parquet(args.input)
     result = build_prefix_features(events, checkpoints=args.checkpoints)
+    if args.trajectory_index:
+        result = attach_trajectory_metadata(result, pd.read_parquet(args.trajectory_index))
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
         result.to_parquet(args.output, index=False)
