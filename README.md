@@ -1,7 +1,7 @@
 # AgentTrace
 ## Interpretable Early-Warning Signals for Coding-Agent Failure
 
-**Status:** runnable pipeline / experiment not yet executed  
+**Status:** runnable pipeline / experiment not yet executed
 **Primary dataset:** NVIDIA Open-SWE-Traces  
 **Compute requirement:** free hosted CPU only  
 **Local model training:** none  
