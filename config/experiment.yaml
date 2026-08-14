@@ -13,21 +13,25 @@ dataset:
       split: minimax_m25
       scaffold: OpenHands
       model_family: MiniMax-M2.5
+      source_outcomes: {resolved: 15941, unresolved: 22911, unknown: 11096}
     - name: openhands_qwen35_122b
       config: openhands
       split: qwen35_122b
       scaffold: OpenHands
       model_family: Qwen3.5-122B
+      source_outcomes: {resolved: 13657, unresolved: 29147, unknown: 12684}
     - name: sweagent_minimax_m25
       config: sweagent
       split: minimax_m25
       scaffold: SWE-agent
       model_family: MiniMax-M2.5
+      source_outcomes: {resolved: 19551, unresolved: 24554, unknown: 13163}
     - name: sweagent_qwen35_122b
       config: sweagent
       split: qwen35_122b
       scaffold: SWE-agent
       model_family: Qwen3.5-122B
+      source_outcomes: {resolved: 16095, unresolved: 18875, unknown: 9815}
 
 sampling:
   target_per_domain: 5000
