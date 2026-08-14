@@ -6,6 +6,8 @@ from collections.abc import Iterable
 
 import numpy as np
 import pandas as pd
+from sklearn.calibration import CalibratedClassifierCV
+from sklearn.frozen import FrozenEstimator
 
 
 def _binary_probabilities(y_true, probabilities) -> tuple[np.ndarray, np.ndarray]:
@@ -137,3 +139,26 @@ def reliability_data(
             }
         )
     return pd.DataFrame(rows)
+
+
+def calibrate_fitted_classifier(
+    estimator,
+    X_validation,
+    y_validation,
+    *,
+    method: str = "sigmoid",
+):
+    """Calibrate an already fitted estimator using disjoint validation rows."""
+    labels = np.asarray(y_validation)
+    if np.unique(labels).size != 2:
+        raise ValueError("calibration requires both outcome classes")
+    minimum_class_count = int(np.unique(labels, return_counts=True)[1].min())
+    if minimum_class_count < 2:
+        raise ValueError("calibration requires at least two rows from each class")
+    calibrator = CalibratedClassifierCV(
+        FrozenEstimator(estimator),
+        method=method,
+        cv=min(5, minimum_class_count),
+    )
+    calibrator.fit(X_validation, labels)
+    return calibrator

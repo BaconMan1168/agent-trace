@@ -4,6 +4,7 @@ import pytest
 
 from src.evaluation.calibration import (
     apply_failure_threshold,
+    calibrate_fitted_classifier,
     failure_warning_metrics,
     reliability_data,
     select_failure_threshold,
@@ -12,6 +13,7 @@ from src.evaluation.transfer import evaluate_domain_transfer
 from src.reporting.figures import plot_calibration, plot_signal_emergence
 
 import matplotlib.pyplot as plt
+from sklearn.linear_model import LogisticRegression
 
 
 def test_validation_threshold_respects_success_fpr_budget():
@@ -95,3 +97,19 @@ def test_plot_helpers_save_and_close_figures(tmp_path):
     assert emergence_path.stat().st_size > 0
     assert calibration_path.stat().st_size > 0
     assert plt.get_fignums() == []
+
+
+def test_fitted_classifier_uses_disjoint_validation_calibration():
+    train_x = np.array([[0.0], [0.2], [0.8], [1.0]])
+    train_y = np.array([0, 0, 1, 1])
+    validation_x = np.array([[0.1], [0.3], [0.7], [0.9]])
+    validation_y = np.array([0, 0, 1, 1])
+    estimator = LogisticRegression().fit(train_x, train_y)
+
+    calibrated = calibrate_fitted_classifier(
+        estimator, validation_x, validation_y, method="sigmoid"
+    )
+
+    probabilities = calibrated.predict_proba(validation_x)[:, 1]
+    assert probabilities.shape == (4,)
+    assert ((probabilities >= 0) & (probabilities <= 1)).all()
