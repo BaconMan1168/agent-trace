@@ -4,9 +4,30 @@ project:
 
 dataset:
   name: nvidia/Open-SWE-Traces
-  revision: null  # pin after live schema inspection
+  revision: ad4805a5aa7de70d99cab0bb8f99b15304c76de0
   outcome: resolved
   excluded_outcomes: [-1]
+  domains:
+    - name: openhands_minimax_m25
+      config: openhands
+      split: minimax_m25
+      scaffold: OpenHands
+      model_family: MiniMax-M2.5
+    - name: openhands_qwen35_122b
+      config: openhands
+      split: qwen35_122b
+      scaffold: OpenHands
+      model_family: Qwen3.5-122B
+    - name: sweagent_minimax_m25
+      config: sweagent
+      split: minimax_m25
+      scaffold: SWE-agent
+      model_family: MiniMax-M2.5
+    - name: sweagent_qwen35_122b
+      config: sweagent
+      split: qwen35_122b
+      scaffold: SWE-agent
+      model_family: Qwen3.5-122B
 
 sampling:
   target_per_domain: 5000
