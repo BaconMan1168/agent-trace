@@ -1,0 +1,64 @@
+project:
+  name: AgentTrace
+  compute_contract: free_hosted_cpu_only
+
+dataset:
+  name: nvidia/Open-SWE-Traces
+  revision: null  # pin after live schema inspection
+  outcome: resolved
+  excluded_outcomes: [-1]
+
+sampling:
+  target_per_domain: 5000
+  minimum_per_domain: 2500
+  target_total: 20000
+  minimum_total: 12000
+  development_total: 400
+  preserve_natural_labeled_prevalence: true
+  streaming: true
+  shuffle_buffer_size: 512
+  audit_abs_pp_review_threshold: 2.0
+  audit_abs_pp_fail_threshold: 5.0
+  seed: 20260813
+
+checkpoints: [3, 5, 10, 20, 30]
+
+split:
+  group_column: instance_id
+  train: 0.70
+  validation: 0.15
+  test: 0.15
+  seed: 131313
+  cv_folds: 3
+
+inference:
+  alpha: 0.05
+  confirmatory_correction: holm
+  exploratory_fdr: 0.05
+  metric_cluster_bootstrap_reps: 1000
+  key_effect_bootstrap_reps: 500
+  gee_sensitivity: resource_permitting
+
+models:
+  - prevalence
+  - static_logistic
+  - telemetry_logistic
+  - combined_logistic
+  - hist_gradient_boosting
+
+calibration:
+  primary_method: sigmoid
+  compare_isotonic: true
+  operating_fpr: [0.05, 0.10]
+
+resources:
+  paid_compute_usd_allowed: 0
+  paid_api_calls_allowed: 0
+  llm_inference_allowed: false
+  local_full_data_compute_allowed: false
+  gpu_required: false
+  neural_training_allowed: false
+
+paths:
+  processed: data/processed
+  artifacts: artifacts
