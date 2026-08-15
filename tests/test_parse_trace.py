@@ -1,5 +1,7 @@
 import json
 
+import pytest
+
 from src.data.parse_trace import parse_trace
 
 
@@ -32,8 +34,85 @@ def test_parses_openhands_tool_calls_and_results() -> None:
     assert events[1]["file_path"] == "src/app.py"
     assert events[1]["result_status"] == "SUCCESS"
     assert events[2]["result_status"] == "UNKNOWN"
-    assert events[2]["parser_warning"] == "missing_tool_result"
+    assert events[2]["parser_warning"] is None
     assert "private reasoning" not in json.dumps(events)
+
+
+@pytest.mark.parametrize(
+    ("tool_name", "arguments", "content"),
+    [
+        ("read_file", {"path": "src/app.py"}, "raise RuntimeError('failed')"),
+        ("search", {"query": "failure"}, "src/app.py: error = failure"),
+        ("list_directory", {"path": "."}, "failed_tests/error_cases.py"),
+    ],
+)
+def test_passive_output_keywords_do_not_imply_failure(
+    tool_name: str, arguments: dict, content: str
+) -> None:
+    row = {
+        "trajectory_id": "passive-content",
+        "trajectory": [
+            {"role": "assistant", "tool_calls": [_call("a", tool_name, arguments)]},
+            {"role": "tool", "tool_call_id": "a", "content": content},
+        ],
+    }
+
+    [event] = parse_trace(row)
+
+    assert event["result_status"] == "SUCCESS"
+    assert event["is_error"] is False
+
+
+@pytest.mark.parametrize(
+    ("content", "expected_status"),
+    [
+        ({"is_error": True, "message": "read failed"}, "FAILURE"),
+        ({"exit_code": 2, "message": "read failed"}, "FAILURE"),
+        ("Command timed out", "TIMEOUT"),
+        ("No such file or directory", "NOT_FOUND"),
+        ("JSONDecodeError while parsing result", "PARSE_ERROR"),
+        ("Traceback (most recent call last):\nRuntimeError", "FAILURE"),
+    ],
+)
+def test_passive_output_preserves_explicit_failure_signals(
+    content: object, expected_status: str
+) -> None:
+    row = {
+        "trajectory_id": "explicit-failure",
+        "trajectory": [
+            {
+                "role": "assistant",
+                "tool_calls": [_call("a", "read_file", {"path": "missing.py"})],
+            },
+            {"role": "tool", "tool_call_id": "a", "content": content},
+        ],
+    }
+
+    [event] = parse_trace(row)
+
+    assert event["result_status"] == expected_status
+    assert event["is_error"] is True
+
+
+def test_nonterminal_missing_result_still_warns() -> None:
+    row = {
+        "trajectory_id": "missing-result",
+        "trajectory": [
+            {
+                "role": "assistant",
+                "tool_calls": [_call("a", "read_file", {"path": "src/app.py"})],
+            },
+            {
+                "role": "assistant",
+                "tool_calls": [_call("b", "finish", {"message": "done"})],
+            },
+        ],
+    }
+
+    events = parse_trace(row)
+
+    assert events[0]["parser_warning"] == "missing_tool_result"
+    assert events[1]["parser_warning"] is None
 
 
 def test_parses_sweagent_editor_and_bash_shapes() -> None:

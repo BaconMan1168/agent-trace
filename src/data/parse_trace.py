@@ -72,7 +72,12 @@ def _call_parts(call: Mapping[str, Any]) -> tuple[str | None, str, Any]:
     return call.get("id"), str(call.get("name") or ""), call.get("arguments", call.get("input"))
 
 
-def _result_status(content: Any, message: Mapping[str, Any] | None = None) -> str:
+def _result_status(
+    content: Any,
+    message: Mapping[str, Any] | None = None,
+    *,
+    action_family: str | None = None,
+) -> str:
     message = message or {}
     if isinstance(content, Mapping):
         explicit = str(content.get("status", "")).upper()
@@ -99,7 +104,12 @@ def _result_status(content: Any, message: Mapping[str, Any] | None = None) -> st
     exit_match = re.search(r"(?:exit(?:ed)?(?: with)?(?: code| status)?|return code)\D*(-?\d+)", text)
     if exit_match:
         return "SUCCESS" if int(exit_match.group(1)) == 0 else "FAILURE"
-    if re.search(r"traceback \(most recent call last\)|\b(?:error|failed|failure)\b", text):
+    if re.search(r"traceback \(most recent call last\)", text):
+        return "FAILURE"
+    passive_actions = {"READ_FILE", "SEARCH", "LIST_NAVIGATE"}
+    if action_family not in passive_actions and re.search(
+        r"\b(?:error|failed|failure)\b", text
+    ):
         return "FAILURE"
     return "SUCCESS"
 
@@ -217,7 +227,11 @@ def parse_trace(
             )
             events.append(event)
             position = len(events) - 1
-        status = _result_status(content, message)
+        status = _result_status(
+            content,
+            message,
+            action_family=events[position]["action_family"],
+        )
         events[position]["result_status"] = status
         events[position]["output_chars"] = len(_text(content))
         events[position]["is_error"] = action_flags(events[position]["action_family"], status)["is_error"]
@@ -227,7 +241,14 @@ def parse_trace(
     limited = events if max_events is None else events[:max_events]
     for event_idx, event in enumerate(limited, start=1):
         event["event_idx"] = event_idx
-        if event["result_status"] == "UNKNOWN" and event["parser_warning"] is None:
+        expected_terminal = (
+            event_idx == len(events) and event["action_family"] == "SUBMIT_FINISH"
+        )
+        if (
+            event["result_status"] == "UNKNOWN"
+            and event["parser_warning"] is None
+            and not expected_terminal
+        ):
             event["parser_warning"] = "missing_tool_result"
     return limited
 
