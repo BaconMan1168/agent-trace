@@ -2,7 +2,11 @@ import numpy as np
 import pandas as pd
 import pandas.testing as pdt
 
-from src.analysis.bootstrap import cluster_bootstrap
+from src.analysis.bootstrap import (
+    cluster_bootstrap,
+    cluster_bootstrap_mean_outcome_contrasts,
+    mean_outcome_contrast,
+)
 from src.analysis.descriptives import summarize_descriptives
 from src.analysis.inference import fit_clustered_glm
 from src.analysis.permutation import grouped_permutation_test, permute_grouped_labels
@@ -112,6 +116,39 @@ def test_cluster_bootstrap_is_deterministic_for_named_statistics() -> None:
     assert first["n_resamples"].eq(50).all()
     assert (first["ci_lower"] <= first["estimate"]).all()
     assert (first["estimate"] <= first["ci_upper"]).all()
+
+
+def test_vectorized_mean_contrast_bootstrap_matches_generic_bootstrap() -> None:
+    frame = pd.DataFrame(
+        {
+            "instance_id": np.repeat(["a", "b", "c", "d"], 4),
+            "resolved": [0, 0, 1, 1] * 4,
+            "first": np.arange(16, dtype=float),
+            "second": [np.nan, *np.linspace(1.0, 15.0, 15)],
+        }
+    )
+    expected_rows = []
+    for feature in ("first", "second"):
+        expected = cluster_bootstrap(
+            frame,
+            lambda sample, column=feature: mean_outcome_contrast(
+                sample, value_column=column
+            ),
+            n_resamples=50,
+            random_state=9,
+        )
+        expected.insert(0, "feature", feature)
+        expected_rows.append(expected)
+    expected = pd.concat(expected_rows, ignore_index=True)
+
+    result = cluster_bootstrap_mean_outcome_contrasts(
+        frame,
+        ["first", "second"],
+        n_resamples=50,
+        random_state=9,
+    )
+
+    pdt.assert_frame_equal(result, expected, check_exact=False, rtol=1e-12, atol=1e-12)
 
 
 def test_grouped_label_permutation_moves_whole_cluster_labels() -> None:

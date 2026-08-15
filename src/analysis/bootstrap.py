@@ -74,6 +74,99 @@ def cluster_bootstrap(
     )
 
 
+def cluster_bootstrap_mean_outcome_contrasts(
+    frame: pd.DataFrame,
+    value_columns: Sequence[str],
+    *,
+    outcome_column: str = "resolved",
+    cluster_column: str = "instance_id",
+    n_resamples: int = 1_000,
+    confidence_level: float = 0.95,
+    random_state: int = 131313,
+) -> pd.DataFrame:
+    """Bootstrap clustered mean outcome contrasts from sufficient statistics."""
+    value_columns = tuple(value_columns)
+    required = {cluster_column, outcome_column, *value_columns}
+    missing = sorted(required - set(frame.columns))
+    if missing:
+        raise KeyError(f"Missing columns: {', '.join(missing)}")
+    if not value_columns:
+        raise ValueError("At least one value column is required")
+    if frame[cluster_column].isna().any():
+        raise ValueError(f"{cluster_column} cannot contain missing values")
+    if n_resamples < 1:
+        raise ValueError("n_resamples must be positive")
+    if not 0.0 < confidence_level < 1.0:
+        raise ValueError("confidence_level must be between 0 and 1")
+
+    outcome = pd.to_numeric(frame[outcome_column], errors="coerce")
+    if outcome.isna().any() or not set(outcome.unique()).issubset({0, 1}):
+        raise ValueError(f"{outcome_column} must be binary (0/1)")
+    if outcome.nunique() != 2:
+        raise ValueError(f"{outcome_column} must contain both outcome classes")
+
+    cluster_codes, clusters = pd.factorize(frame[cluster_column], sort=False)
+    n_clusters = len(clusters)
+    if n_clusters == 0:
+        raise ValueError("At least one cluster is required")
+
+    values = (
+        frame.loc[:, value_columns]
+        .apply(pd.to_numeric, errors="coerce")
+        .to_numpy(dtype=float, na_value=np.nan)
+    )
+    observed = ~np.isnan(values)
+    cluster_outcome_codes = cluster_codes * 2 + outcome.to_numpy(dtype=np.int64)
+
+    shape = (n_clusters * 2, len(value_columns))
+    sums = np.zeros(shape, dtype=float)
+    counts = np.zeros(shape, dtype=np.int64)
+    row_counts = np.zeros(n_clusters * 2, dtype=np.int64)
+    np.add.at(sums, cluster_outcome_codes, np.where(observed, values, 0.0))
+    np.add.at(counts, cluster_outcome_codes, observed)
+    np.add.at(row_counts, cluster_outcome_codes, 1)
+    sums = sums.reshape(n_clusters, 2, len(value_columns))
+    counts = counts.reshape(n_clusters, 2, len(value_columns))
+    row_counts = row_counts.reshape(n_clusters, 2)
+
+    total_sums = sums.sum(axis=0)
+    total_counts = counts.sum(axis=0)
+    with np.errstate(divide="ignore", invalid="ignore"):
+        estimate = total_sums[1] / total_counts[1] - total_sums[0] / total_counts[0]
+
+    rng = np.random.default_rng(random_state)
+    samples = np.empty((n_resamples, len(value_columns)), dtype=float)
+    for replicate in range(n_resamples):
+        sampled = rng.integers(0, n_clusters, size=n_clusters)
+        multiplicities = np.bincount(sampled, minlength=n_clusters)
+        sampled_outcome_rows = np.einsum("c,co->o", multiplicities, row_counts)
+        if np.any(sampled_outcome_rows == 0):
+            raise ValueError(f"{outcome_column} must contain both outcome classes")
+        sampled_sums = np.einsum("c,cof->of", multiplicities, sums)
+        sampled_counts = np.einsum("c,cof->of", multiplicities, counts)
+        with np.errstate(divide="ignore", invalid="ignore"):
+            samples[replicate] = (
+                sampled_sums[1] / sampled_counts[1]
+                - sampled_sums[0] / sampled_counts[0]
+            )
+
+    alpha = (1.0 - confidence_level) / 2.0
+    return pd.DataFrame(
+        {
+            "feature": value_columns,
+            "term": "statistic",
+            "estimate": estimate,
+            "bootstrap_mean": samples.mean(axis=0),
+            "bootstrap_standard_error": (
+                samples.std(axis=0, ddof=1) if n_resamples > 1 else np.nan
+            ),
+            "ci_lower": np.quantile(samples, alpha, axis=0),
+            "ci_upper": np.quantile(samples, 1.0 - alpha, axis=0),
+            "n_resamples": n_resamples,
+        }
+    )
+
+
 def mean_outcome_contrast(
     frame: pd.DataFrame,
     *,

@@ -11,7 +11,7 @@ import pandas as pd
 import yaml
 from statsmodels.stats.multitest import multipletests
 
-from src.analysis.bootstrap import cluster_bootstrap, mean_outcome_contrast
+from src.analysis.bootstrap import cluster_bootstrap_mean_outcome_contrasts
 from src.analysis.descriptives import summarize_descriptives
 from src.analysis.inference import fit_clustered_glm
 from src.runtime import DEFAULT_CONFIG, ROOT, load_config, run_metadata, write_json
@@ -56,20 +56,13 @@ def run_analysis(
 
     main_checkpoint = 10 if 10 in set(frame["checkpoint"]) else int(frame["checkpoint"].min())
     checkpoint_frame = frame[frame["checkpoint"] == main_checkpoint]
-    bootstrap_rows = []
-    for feature in confirmatory:
-        result = cluster_bootstrap(
-            checkpoint_frame,
-            lambda sample, column=feature: mean_outcome_contrast(
-                sample, value_column=column
-            ),
-            n_resamples=config["inference"]["key_effect_bootstrap_reps"],
-            random_state=config["split"]["seed"],
-        )
-        result.insert(0, "feature", feature)
-        result.insert(0, "checkpoint", main_checkpoint)
-        bootstrap_rows.append(result)
-    bootstrap = pd.concat(bootstrap_rows, ignore_index=True)
+    bootstrap = cluster_bootstrap_mean_outcome_contrasts(
+        checkpoint_frame,
+        confirmatory,
+        n_resamples=config["inference"]["key_effect_bootstrap_reps"],
+        random_state=config["split"]["seed"],
+    )
+    bootstrap.insert(0, "checkpoint", main_checkpoint)
     bootstrap.to_csv(output_dir / "key_effect_bootstrap.csv", index=False)
 
     metadata = run_metadata(config_path)
