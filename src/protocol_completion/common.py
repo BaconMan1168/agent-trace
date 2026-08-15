@@ -9,6 +9,7 @@ from typing import Any
 
 import pandas as pd
 import yaml
+import joblib
 
 from src.runtime import ROOT, run_metadata, sha256_file
 
@@ -99,6 +100,13 @@ def atomic_parquet(frame: pd.DataFrame, path: Path) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = _temporary_path(path)
     frame.to_parquet(temporary, index=False)
+    temporary.replace(path)
+
+
+def atomic_joblib(value: Any, path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    temporary = _temporary_path(path)
+    joblib.dump(value, temporary)
     temporary.replace(path)
 
 
