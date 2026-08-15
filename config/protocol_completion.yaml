@@ -1,0 +1,55 @@
+base_commit: 2779fa2
+output_root: artifacts/protocol_completion
+main_checkpoint: 10
+
+bootstrap:
+  metric_resamples: 1000
+  confidence_level: 0.95
+  seed: 131313
+  comparisons:
+    - reference: static_logistic
+      candidate: combined_logistic
+    - reference: combined_logistic
+      candidate: hist_gradient_boosting
+
+calibration:
+  bins: 10
+  strategy: uniform
+  probability_clip: 1.0e-6
+
+subgroups:
+  columns: [domain, scaffold, model_family, language]
+  minimum_rows: 100
+  minimum_clusters: 30
+
+feature_families:
+  verification: [test_count, test_after_edit]
+  context_exploration: [context_actions_before_first_edit]
+  repetition: [repeated_bigram_rate]
+  editing_churn: [repeat_edit_same_file_rate]
+  errors_recovery: [error_rate, recovery_after_error_rate]
+  file_concentration: []
+  output_volume: [output_volume_slope]
+  workflow_order: [edit_before_any_read]
+  action_diversity: [action_entropy]
+
+model_extensions:
+  models: [combined_logistic, hist_gradient_boosting]
+  cv_folds: 3
+  permutation_repeats: 20
+  seed: 131313
+
+error_cases:
+  operating_fprs: [0.05, 0.10]
+  maximum_per_cell: 25
+
+confirmation:
+  interactions:
+    - [test_count, scaffold]
+    - [repeated_bigram_rate, scaffold]
+    - [test_count, model_family]
+    - [repeated_bigram_rate, model_family]
+    - [context_actions_before_first_edit, scaffold]
+  output_tail_quantiles: [0.01, 0.99]
+  nonlinear_features: [test_count, repeated_bigram_rate, context_actions_before_first_edit]
+  gee: optional
