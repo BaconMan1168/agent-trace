@@ -1,6 +1,6 @@
 from collections import Counter
 
-from src.data.sample_stream import _audit_tables, sample_rows
+from src.data.sample_stream import _audit_tables, _sampling_seed, sample_rows
 
 import pandas as pd
 import pytest
@@ -72,3 +72,14 @@ def test_sample_audit_uses_task_outcomes_and_source_prevalence() -> None:
     assert comparison.loc[0, "source_success_prevalence"] == 0.4
     assert comparison.loc[0, "absolute_deviation_pp"] == pytest.approx(10.0)
     assert comparison.loc[0, "audit_status"] == "fail"
+
+
+def test_development_and_final_sampling_use_distinct_explicit_seeds() -> None:
+    config = {"sampling": {"seed": 7, "development_seed": 11}}
+
+    assert _sampling_seed(config, dev_mode=True) == 11
+    assert _sampling_seed(config, dev_mode=False) == 7
+
+    config["sampling"]["development_seed"] = 7
+    with pytest.raises(ValueError, match="must differ"):
+        _sampling_seed(config, dev_mode=True)

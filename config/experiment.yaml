@@ -44,6 +44,7 @@ sampling:
   shuffle_buffer_size: 512
   audit_abs_pp_review_threshold: 2.0
   audit_abs_pp_fail_threshold: 5.0
+  development_seed: 20260814
   seed: 20260813
 
 checkpoints: [3, 5, 10, 20, 30]

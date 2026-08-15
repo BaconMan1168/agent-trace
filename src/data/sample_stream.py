@@ -18,6 +18,15 @@ from src.data.parse_trace import parse_trace
 from src.runtime import DEFAULT_CONFIG, load_config, run_metadata, write_json
 
 
+def _sampling_seed(config: Mapping[str, Any], *, dev_mode: bool) -> int:
+    sampling = config["sampling"]
+    final_seed = int(sampling["seed"])
+    development_seed = int(sampling["development_seed"])
+    if development_seed == final_seed:
+        raise ValueError("sampling.development_seed must differ from sampling.seed")
+    return development_seed if dev_mode else final_seed
+
+
 def sample_rows(
     rows: Iterable[Mapping[str, Any]],
     domain: Mapping[str, Any],
@@ -202,7 +211,7 @@ def run_sampling(
     events_dir.mkdir(parents=True, exist_ok=True)
     all_index: list[dict[str, Any]] = []
     encountered: dict[str, Counter[int]] = {}
-    base_seed = int(config["sampling"]["seed"])
+    base_seed = _sampling_seed(config, dev_mode=dev_mode)
     for offset, domain in enumerate(domains):
         part_path = events_dir / f"part-{domain['name']}.parquet"
         index_rows, counts = _stream_domain(
@@ -231,6 +240,7 @@ def run_sampling(
     metadata.update(
         {
             "development_mode": dev_mode,
+            "sample_seed": base_seed,
             "target_per_domain": target_per_domain,
             "sample_total": int(len(index)),
             "event_storage": str(events_dir),
