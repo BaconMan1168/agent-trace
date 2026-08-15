@@ -51,8 +51,11 @@ def fit_sensitivity_glm(
             non_estimable.add(column)
             continue
         design_numeric[column] = (analysis[column] - analysis[column].mean()) / scale
-    categorical = analysis[list(categorical_controls)].astype("string").fillna("__MISSING__")
-    dummies = pd.get_dummies(categorical, drop_first=True, dtype=float)
+    if categorical_controls:
+        categorical = analysis[list(categorical_controls)].astype("string").fillna("__MISSING__")
+        dummies = pd.get_dummies(categorical, drop_first=True, dtype=float)
+    else:
+        dummies = pd.DataFrame(index=analysis.index)
     design = sm.add_constant(pd.concat([design_numeric, dummies], axis=1), has_constant="add")
     groups = pd.factorize(analysis[cluster_column], sort=True)[0]
     fitted = sm.GLM(

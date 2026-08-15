@@ -18,7 +18,10 @@ from src.evaluation.calibration import (
     select_failure_thresholds,
 )
 from src.evaluation.metrics import classification_metrics
-from src.models.tabular import build_model_suite
+from src.models.tabular import (
+    build_hist_gradient_boosting_pipeline,
+    build_logistic_pipeline,
+)
 from src.protocol_completion.common import (
     DEFAULT_COMPLETION_CONFIG,
     atomic_csv,
@@ -70,11 +73,17 @@ def _model_pipeline(
 ):
     if model_name not in MODEL_NAMES:
         raise ValueError(f"unsupported extension model: {model_name}")
-    return build_model_suite(
-        static_categorical=static_categorical,
-        telemetry_numeric=telemetry,
+    if model_name == "combined_logistic":
+        return build_logistic_pipeline(
+            numeric_features=telemetry,
+            categorical_features=static_categorical,
+            random_state=random_state,
+        )
+    return build_hist_gradient_boosting_pipeline(
+        numeric_features=telemetry,
+        categorical_features=static_categorical,
         random_state=random_state,
-    )[model_name]
+    )
 
 
 def fit_extension_model(
