@@ -1,7 +1,7 @@
 # AgentTrace
 ## Interpretable Early-Warning Signals for Coding-Agent Failure
 
-**Status:** runnable pipeline / experiment not yet executed
+**Status:** frozen core experiment complete; protocol-completion analyses ready for Kaggle CPU execution
 **Primary dataset:** NVIDIA Open-SWE-Traces  
 **Compute requirement:** free hosted CPU only  
 **Local model training:** none  
@@ -20,6 +20,11 @@ Coding-agent evaluation usually ends with one number: whether the final patch re
 AgentTrace therefore asks a narrower and more interpretable question: **can cheap structural telemetry, available online and independent of hidden reasoning, add robust predictive information beyond what we already know about the task and agent?**
 
 The intended contribution is not “the first coding-agent failure predictor.” It is a carefully controlled study of **incremental predictive value, behavioral mechanisms, calibration, and transportability**.
+
+The core experiment is frozen at commit `2779fa2`. Its 25 fitted models must not be
+rerun or modified. See `docs/15_protocol_completion_addendum.md` for the completion
+boundary and `docs/16_protocol_completion_kaggle_runbook.md` for the staged hosted
+execution.
 
 ## Dataset
 

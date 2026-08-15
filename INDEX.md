@@ -21,6 +21,8 @@ This repository is intentionally organized so a coding agent can implement it se
 15. **`docs/13_limitations_and_threats.md`** — limitations that must be acknowledged.
 16. **`docs/14_setup_checklist.md`** — exact local verification and Kaggle handoff.
 17. **`CITATIONS.md`** — research and official technical sources supporting the design.
+18. **`docs/15_protocol_completion_addendum.md`** — frozen core boundary and requirement-status matrix.
+19. **`docs/16_protocol_completion_kaggle_runbook.md`** — one-cell-per-stage completion workflow.
 
 ## Machine-readable controls
 

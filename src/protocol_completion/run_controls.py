@@ -47,7 +47,8 @@ def arbitrary_hash_feature(values: pd.Series) -> pd.Series:
 
 def future_mutation_fixture_control(checkpoint: int) -> dict[str, object]:
     """Exercise the repository prefix invariant without rerunning frozen extraction."""
-    actions = ["READ_FILE", "EDIT_FILE", "RUN_TEST", "EDIT_FILE", "RUN_TEST", "SEARCH"]
+    pattern = ["READ_FILE", "EDIT_FILE", "RUN_TEST", "EDIT_FILE", "RUN_TEST", "SEARCH"]
+    actions = [pattern[index % len(pattern)] for index in range(max(checkpoint + 2, 6))]
     events = pd.DataFrame(
         {
             "trajectory_id": ["future-mutation-control"] * len(actions),
@@ -55,11 +56,9 @@ def future_mutation_fixture_control(checkpoint: int) -> dict[str, object]:
             "action_family": actions,
             "result_status": ["SUCCESS"] * len(actions),
             "output_chars": np.arange(10, 10 + len(actions)),
-            "file_path": ["a.py", "a.py", pd.NA, "a.py", pd.NA, pd.NA],
+            "file_path": ["a.py" if action in {"READ_FILE", "EDIT_FILE"} else pd.NA for action in actions],
         }
     )
-    if checkpoint >= len(events):
-        checkpoint = len(events) - 1
     mutated = events.copy()
     future = mutated["event_idx"] > checkpoint
     mutated.loc[future, "action_family"] = "DELETE_FILE"
