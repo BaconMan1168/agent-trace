@@ -76,6 +76,21 @@ def test_clustered_glm_fits_each_checkpoint_separately() -> None:
     assert result["n_observations"].eq(160).all()
 
 
+def test_clustered_glm_marks_constant_features_non_estimable() -> None:
+    frame = _glm_frame().assign(constant_feature=0.0)
+
+    result = fit_clustered_glm(frame, ["test_count", "constant_feature"])
+
+    varying = result.set_index("term").loc["test_count"]
+    constant = result.set_index("term").loc["constant_feature"]
+    assert bool(varying["estimable"])
+    assert not bool(constant["estimable"])
+    assert constant["p_value"] == 1.0
+    assert constant[
+        ["standardized_coefficient", "standard_error", "adjusted_odds_ratio", "ci_lower", "ci_upper"]
+    ].isna().all()
+
+
 def _cluster_frame() -> pd.DataFrame:
     return pd.DataFrame(
         {

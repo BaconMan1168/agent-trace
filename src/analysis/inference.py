@@ -67,10 +67,12 @@ def fit_clustered_glm(
         raise ValueError("At least two clusters are required")
 
     standardized = pd.DataFrame(index=analysis.index)
+    non_estimable_features: set[str] = set()
     for feature in telemetry_features:
         scale = float(analysis[feature].std(ddof=0))
         if not np.isfinite(scale) or scale == 0.0:
-            raise ValueError(f"Telemetry feature is constant: {feature}")
+            non_estimable_features.add(feature)
+            continue
         standardized[feature] = (analysis[feature] - analysis[feature].mean()) / scale
 
     categorical = analysis.loc[:, static_categorical].astype("string").fillna("__MISSING__")
@@ -85,6 +87,22 @@ def fit_clustered_glm(
     n_clusters = int(analysis[cluster_column].nunique())
     rows = []
     for feature in telemetry_features:
+        if feature in non_estimable_features:
+            rows.append(
+                {
+                    "term": feature,
+                    "standardized_coefficient": np.nan,
+                    "standard_error": np.nan,
+                    "adjusted_odds_ratio": np.nan,
+                    "ci_lower": np.nan,
+                    "ci_upper": np.nan,
+                    "p_value": 1.0,
+                    "estimable": False,
+                    "n_observations": int(result.nobs),
+                    "n_clusters": n_clusters,
+                }
+            )
+            continue
         coefficient = float(result.params[feature])
         rows.append(
             {
@@ -95,6 +113,7 @@ def fit_clustered_glm(
                 "ci_lower": float(np.exp(confidence.loc[feature, 0])),
                 "ci_upper": float(np.exp(confidence.loc[feature, 1])),
                 "p_value": float(result.pvalues[feature]),
+                "estimable": True,
                 "n_observations": int(result.nobs),
                 "n_clusters": n_clusters,
             }
