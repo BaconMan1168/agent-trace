@@ -2,6 +2,8 @@
 
 ## Interpretable Early-Warning Signals for Coding-Agent Failure
 
+[![tests](https://github.com/BaconMan1168/agent-trace/actions/workflows/test.yml/badge.svg)](https://github.com/BaconMan1168/agent-trace/actions/workflows/test.yml)
+
 **Status:** frozen study complete; compact results published<br>
 **Scale:** 20,000 trajectories · 99,593 fixed-prefix rows · 25 frozen core models<br>
 **Compute:** Kaggle CPU · $0 paid compute · no GPU, LLM inference, or neural training
