@@ -36,7 +36,7 @@ Y = failure PR-AUC / Brier in separate figures.
 
 Curves:
 
-- static prior;
+- coarse static covariates;
 - telemetry only;
 - combined logistic;
 - HGB.

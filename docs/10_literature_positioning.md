@@ -105,7 +105,9 @@ Logistic regression matches HGB, strengthening the interpretability story.
 
 ### D. Priors dominate
 
-Static model/scaffold/task factors explain most predictive information; structural telemetry adds little. This bounds the usefulness of cheap monitors.
+Model family, scaffold, language, and issue category explain most predictive
+information; structural telemetry adds little. This bounds the usefulness of cheap
+monitors.
 
 ### E. Confounding reversal
 

@@ -41,7 +41,8 @@ Fixed counts are online-safe. Percent-of-final-trajectory checkpoints are not.
 
 ### RQ3 — Behavioral mechanisms
 
-Which interpretable early behaviors are associated with resolution after adjustment for task/model/scaffold factors?
+Which interpretable early behaviors are associated with resolution after adjustment
+for model family, scaffold, language, and issue category?
 
 Focus families:
 

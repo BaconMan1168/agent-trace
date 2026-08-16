@@ -184,7 +184,7 @@ Slope is a vectorized OLS slope over event index and observed output characters.
 - `phase_transition_count`
 - `verify_to_implement_transition_rate`
 
-## 7. Static priors
+## 7. Coarse static covariates
 
 Deployment-available static predictors:
 
