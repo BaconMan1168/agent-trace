@@ -1,7 +1,7 @@
 # AgentTrace
 ## Interpretable Early-Warning Signals for Coding-Agent Failure
 
-**Status:** frozen core experiment complete; protocol-completion analyses ready for Kaggle CPU execution
+**Status:** frozen core and protocol-completion analyses complete; compact results published
 **Primary dataset:** NVIDIA Open-SWE-Traces  
 **Compute requirement:** free hosted CPU only  
 **Local model training:** none  
@@ -25,6 +25,24 @@ The core experiment is frozen at commit `2779fa2`. Its 25 fitted models must not
 rerun or modified. See `docs/15_protocol_completion_addendum.md` for the completion
 boundary and `docs/16_protocol_completion_kaggle_runbook.md` for the staged hosted
 execution.
+
+## Results in brief
+
+- Behavioral telemetry adds little beyond static priors at K=3–10, but the paired
+  cluster-bootstrap improvement is positive across all primary metrics by K=20–30.
+- At K=30, the combined logistic model reaches ROC-AUC 0.629 and failure PR-AUC
+  0.705; HGB reaches 0.644 and 0.718.
+- Low-FPR sensitivity remains limited: K=30 HGB catches 13.8% of failures near a
+  5% realized FPR and 22.9% near a 10% realized FPR.
+- Held-out-scaffold ROC-AUC at K=10 falls to 0.547–0.576, making target-domain
+  validation a central requirement rather than an afterthought.
+- Grouped-label permutation and arbitrary-hash controls remain near chance, while
+  a deliberately non-deployable future-information oracle performs substantially
+  better.
+
+Read the [final report](docs/17_final_report.md), open the
+[results notebook](notebooks/01_results.ipynb), or inspect the
+[compact aggregate release](artifacts/protocol_completion/07_aggregate/).
 
 ## Dataset
 
@@ -176,7 +194,10 @@ AgentTrace/
 │   ├── 11_reporting_and_portfolio.md
 │   ├── 12_kaggle_execution_runbook.md
 │   ├── 13_limitations_and_threats.md
-│   └── 14_setup_checklist.md
+│   ├── 14_setup_checklist.md
+│   ├── 15_protocol_completion_addendum.md
+│   ├── 16_protocol_completion_kaggle_runbook.md
+│   └── 17_final_report.md
 ├── src/                         # importable pipeline and analysis code
 ├── tests/                       # parser, leakage, statistics, and model tests
 ├── notebooks/

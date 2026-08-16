@@ -1,4 +1,4 @@
-# AgentTrace Research Plan — Index
+# AgentTrace — Index
 
 This repository is intentionally organized so a coding agent can implement it sequentially while the public research design remains readable and defensible.
 
@@ -23,6 +23,10 @@ This repository is intentionally organized so a coding agent can implement it se
 17. **`CITATIONS.md`** — research and official technical sources supporting the design.
 18. **`docs/15_protocol_completion_addendum.md`** — frozen core boundary and requirement-status matrix.
 19. **`docs/16_protocol_completion_kaggle_runbook.md`** — one-cell-per-stage completion workflow.
+20. **`docs/17_final_report.md`** — final methods, results, limitations, and reproducibility report.
+
+For a runnable visual walkthrough, use **`notebooks/01_results.ipynb`**. It reads
+only the committed compact aggregate release and performs no model fitting.
 
 ## Machine-readable controls
 
