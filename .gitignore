@@ -169,6 +169,16 @@ artifacts/**
 !artifacts/.gitkeep
 !artifacts/final/
 !artifacts/final/**
+!artifacts/protocol_completion/
+artifacts/protocol_completion/**
+!artifacts/protocol_completion/07_aggregate/
+!artifacts/protocol_completion/07_aggregate/completion.json
+!artifacts/protocol_completion/07_aggregate/project_status.json
+!artifacts/protocol_completion/07_aggregate/protocol_audit.json
+!artifacts/protocol_completion/07_aggregate/tables/
+!artifacts/protocol_completion/07_aggregate/tables/**
+!artifacts/protocol_completion/07_aggregate/figures/
+!artifacts/protocol_completion/07_aggregate/figures/**
 
 # Local run scratch
 .agenttrace/

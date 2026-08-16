@@ -1,0 +1,15 @@
+{
+  "analysis_stages_complete": true,
+  "frozen_core_modified": false,
+  "gpu_used": false,
+  "llm_inference_used": false,
+  "next_required_actions": [
+    "download and checkpoint Stage 07 through Kaggle Files",
+    "clean the presentation notebook from saved compact outputs",
+    "write the final portfolio report",
+    "commit only compact release tables and figures"
+  ],
+  "paid_api_calls": 0,
+  "paid_compute_usd": 0,
+  "protocol_complete": false
+}

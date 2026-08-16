@@ -1,0 +1,128 @@
+{
+  "analysis_stages_complete": true,
+  "completion_config_sha256": "c81c7d0418711bd75b0cc45892a8da1dc0f4dc3b2707a8266ba2e6098eceb826",
+  "compute_contract": {
+    "cpu_only": true,
+    "gpu_used": false,
+    "llm_inference_used": false,
+    "neural_training_used": false,
+    "paid_api_calls": 0
+  },
+  "config_sha256": "e609a7f73278a2f77fbfe1b8178102b779d1846cc559595b5d919b976e4a05fa",
+  "core_models_modified": false,
+  "dataset": "nvidia/Open-SWE-Traces",
+  "dataset_revision": "ad4805a5aa7de70d99cab0bb8f99b15304c76de0",
+  "frozen_base_commit": "2779fa2",
+  "frozen_core_modified": false,
+  "git_commit": "eee54d881b4442907af46562458100660e766de8",
+  "gpu_used": false,
+  "hosted_environment": "kaggle",
+  "llm_inference_used": false,
+  "next_required_actions": [
+    "download and checkpoint Stage 07 through Kaggle Files",
+    "clean the presentation notebook from saved compact outputs",
+    "write the final portfolio report",
+    "commit only compact release tables and figures"
+  ],
+  "outputs": {
+    "figures/ablation_K10.svg": {
+      "bytes": 86574,
+      "sha256": "448ef04bcedd51bd2e1b269822d187252d1854e136a43793002c8bbcb1c31ba9"
+    },
+    "figures/calibration_all_K10.svg": {
+      "bytes": 46675,
+      "sha256": "aa7f221f39e198b3e5675429117309de66eb81c9e3d301af748f99312ab4bc10"
+    },
+    "figures/hgb_importance_K10.svg": {
+      "bytes": 41522,
+      "sha256": "5b24642944d65dd562b4dedc1e526e2d439806b9ada578f930898cdc7946d58d"
+    },
+    "figures/incremental_value.svg": {
+      "bytes": 31087,
+      "sha256": "deac73890151638b9b770cd3f349f0e162af2292eed381f301614690c66da0ee"
+    },
+    "figures/low_fpr_K10.svg": {
+      "bytes": 35947,
+      "sha256": "6f20e21e729196905eb978e281fd95c04c22bdebad04c85597f0fbbc18a5a19c"
+    },
+    "figures/sample_audit.svg": {
+      "bytes": 34152,
+      "sha256": "dfc0747036df7c35ef0daffd835bd7187408895846683b1ea0ea60b37e74a88c"
+    },
+    "figures/transfer_K10.svg": {
+      "bytes": 72453,
+      "sha256": "a9b3766f2431c3a556b1585b74ece223c14b3a3a980a4adde6c089d075f3df15"
+    },
+    "project_status.json": {
+      "bytes": 456,
+      "sha256": "f4ddd1f4be30ccd648acb47c67ca06ec9c18cc23e5d871266d395cdc645c44cd"
+    },
+    "protocol_audit.json": {
+      "bytes": 9312,
+      "sha256": "6202bb6d511dd136bf584e63c4219d3261c4a2bc4013de9d0c15f6a2ee16c684"
+    },
+    "tables/ablations.csv": {
+      "bytes": 48091,
+      "sha256": "b2775c28f7e03e045062c76d9cceca486abce1bc04fab28a00c42868a9b92de4"
+    },
+    "tables/calibration.csv": {
+      "bytes": 5276,
+      "sha256": "2ac1032eb1fccf8803c7af83bb9c8d02f19bc2d8aa4067d0dbece998e6cd283b"
+    },
+    "tables/hgb_importance.csv": {
+      "bytes": 24598,
+      "sha256": "db5529d1a066c99ca03e23127c25e2020a3584bf285781dae5aaf6c119ec0337"
+    },
+    "tables/incremental_value.csv": {
+      "bytes": 5851,
+      "sha256": "e340b2962f3f2b9c75161565cf7130ea98a62c477b84de622eda0cf960533342"
+    },
+    "tables/interactions.csv": {
+      "bytes": 1255,
+      "sha256": "eff694f9bfddd1b4576b32bdea880223529350cabbd6e6b2d1ea93f4cf1c7b0a"
+    },
+    "tables/lead_time.csv": {
+      "bytes": 10219,
+      "sha256": "43d0eeceec8452bb20689a47642968a3ce533a79618be75fbcb387b83169689a"
+    },
+    "tables/negative_controls.csv": {
+      "bytes": 1223,
+      "sha256": "847ff10d076cd397996e7d49a23a8b6219e27dc1adb61569b01787ece54d0df2"
+    },
+    "tables/predictive_metric_cis.csv": {
+      "bytes": 14180,
+      "sha256": "c2fdb93d2240d13d50ac4b57d6e22adf7f0cae595c8eaad10d46115c311a3b79"
+    },
+    "tables/subgroups.csv": {
+      "bytes": 57276,
+      "sha256": "ebc1bb470d0d75ee7864d1c05da67f2bf565602f1df8fc19a2b602ecf8649148"
+    },
+    "tables/transfer.csv": {
+      "bytes": 28812,
+      "sha256": "881020187895c02dae38b390f86e6b3f7d6ae092893a51482321b873f76a48a0"
+    }
+  },
+  "packages": {
+    "PyYAML": "6.0.3",
+    "datasets": "5.0.0",
+    "huggingface_hub": "1.11.0",
+    "joblib": "1.5.3",
+    "matplotlib": "3.10.0",
+    "numpy": "2.0.2",
+    "pandas": "2.3.3",
+    "pyarrow": "24.0.0",
+    "pytest": "8.4.2",
+    "scikit-learn": "1.6.1",
+    "scipy": "1.16.3",
+    "statsmodels": "0.14.6",
+    "tqdm": "4.67.3"
+  },
+  "paid_api_calls": 0,
+  "paid_compute_usd": 0,
+  "protocol_complete": false,
+  "python_version": "3.12.13",
+  "sample_seed": 20260813,
+  "split_seed": 131313,
+  "stage": "aggregate",
+  "timestamp_utc": "2026-08-16T01:03:33Z"
+}

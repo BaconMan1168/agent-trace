@@ -1,0 +1,6 @@
+checkpoint,feature,modifier,modifier_baseline,modifier_level,term,coefficient,interaction_odds_ratio,ci_lower,ci_upper,p_value,n_observations,n_clusters,holm_p_value
+10,test_count,scaffold,OpenHands,SWE-agent,test_count:C(scaffold)[SWE-agent],-0.0106691156179929,0.9893875975238235,0.9308133034898882,1.0516478594191014,0.731861409599168,20000,11682,1.0
+10,repeated_bigram_rate,scaffold,OpenHands,SWE-agent,repeated_bigram_rate:C(scaffold)[SWE-agent],-0.0696412720575608,0.9327283556225732,0.8797794882815864,0.9888639107529852,0.0195160388641997,20000,11682,0.078064155456799
+10,test_count,model_family,MiniMax-M2.5,Qwen3.5-122B,test_count:C(model_family)[Qwen3.5-122B],-0.0315368533867743,0.9689552465132608,0.8830137893090989,1.0632611643360432,0.5057235271876398,20000,11682,1.0
+10,repeated_bigram_rate,model_family,MiniMax-M2.5,Qwen3.5-122B,repeated_bigram_rate:C(model_family)[Qwen3.5-122B],0.095357960232503,1.100052559726649,1.0369719981607108,1.1669704064406263,0.0015512524397909,20000,11682,0.0077562621989546
+10,context_actions_before_first_edit,scaffold,OpenHands,SWE-agent,context_actions_before_first_edit:C(scaffold)[SWE-agent],0.0126220380869936,1.0127020322184128,0.9545687212750952,1.0743756664154802,0.6756064246915907,20000,11682,1.0

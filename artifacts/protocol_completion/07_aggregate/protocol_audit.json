@@ -1,0 +1,277 @@
+{
+  "analysis_stages_complete": true,
+  "frozen_base_commit": "2779fa2",
+  "protocol_complete": false,
+  "requirements": [
+    {
+      "evidence": "/kaggle/working/frozen_input_view_2779fa2/data/processed/final/trajectory_index.parquet",
+      "id": "CORE-01",
+      "note": "",
+      "requirement": "20,000 labeled trajectories",
+      "status": "complete"
+    },
+    {
+      "evidence": "/kaggle/working/frozen_input_view_2779fa2/data/processed/final/prefix_features.parquet",
+      "id": "CORE-02",
+      "note": "",
+      "requirement": "Five fixed prefix risk sets",
+      "status": "complete"
+    },
+    {
+      "evidence": "/kaggle/working/frozen_input_view_2779fa2/artifacts/analysis",
+      "id": "CORE-03",
+      "note": "",
+      "requirement": "Descriptive and clustered inference",
+      "status": "complete"
+    },
+    {
+      "evidence": "/kaggle/working/frozen_input_view_2779fa2/artifacts/models/fitted",
+      "id": "CORE-04",
+      "note": "",
+      "requirement": "Twenty-five core fitted models",
+      "status": "complete"
+    },
+    {
+      "evidence": "/kaggle/working/frozen_input_view_2779fa2/artifacts/models/test_evaluation_complete.json",
+      "id": "CORE-05",
+      "note": "",
+      "requirement": "Frozen grouped test evaluation",
+      "status": "complete"
+    },
+    {
+      "evidence": "/kaggle/working/frozen_input_view_2779fa2/artifacts/final",
+      "id": "CORE-06",
+      "note": "",
+      "requirement": "Core figures and zero-cost audit",
+      "status": "complete"
+    },
+    {
+      "evidence": "/kaggle/working/agent-trace/artifacts/protocol_completion/01_evaluation/metric_bootstrap.csv",
+      "id": "EVAL-01",
+      "note": "",
+      "requirement": "Cluster-bootstrap metric CIs",
+      "status": "complete"
+    },
+    {
+      "evidence": "/kaggle/working/agent-trace/artifacts/protocol_completion/01_evaluation/model_difference_bootstrap.csv",
+      "id": "EVAL-02",
+      "note": "",
+      "requirement": "Paired model differences",
+      "status": "complete"
+    },
+    {
+      "evidence": "/kaggle/working/agent-trace/artifacts/protocol_completion/01_evaluation/calibration_summary.csv",
+      "id": "EVAL-03",
+      "note": "",
+      "requirement": "All-model/checkpoint calibration",
+      "status": "complete"
+    },
+    {
+      "evidence": "/kaggle/working/agent-trace/artifacts/protocol_completion/01_evaluation/subgroup_metrics.csv",
+      "id": "EVAL-04",
+      "note": "",
+      "requirement": "Domain/scaffold/model/language subgroups",
+      "status": "complete"
+    },
+    {
+      "evidence": "/kaggle/working/agent-trace/artifacts/protocol_completion/01_evaluation/parser_sensitivity.csv",
+      "id": "EVAL-05",
+      "note": "",
+      "requirement": "Parser-confidence sensitivity",
+      "status": "complete"
+    },
+    {
+      "evidence": "/kaggle/working/agent-trace/artifacts/protocol_completion/01_evaluation/inferential_sensitivities.csv",
+      "id": "EVAL-06",
+      "note": "",
+      "requirement": "Oracle and output-tail sensitivities",
+      "status": "complete"
+    },
+    {
+      "evidence": "/kaggle/working/agent-trace/artifacts/protocol_completion/01_evaluation/lead_time_summary.csv",
+      "id": "EVAL-07",
+      "note": "Assistant-content characters skipped because frozen ETL intentionally discarded them.",
+      "requirement": "Retrospective alert lead time",
+      "status": "complete"
+    },
+    {
+      "evidence": "/kaggle/working/agent-trace/artifacts/protocol_completion/01_evaluation/error_cases.csv",
+      "id": "EVAL-08",
+      "note": "",
+      "requirement": "Deterministic FP/FN exports",
+      "status": "complete"
+    },
+    {
+      "evidence": "/kaggle/working/agent-trace/artifacts/protocol_completion/01_evaluation/unknown_label_audit.csv",
+      "id": "EVAL-09",
+      "note": "Encounter rates complete; unknown-row covariate comparison skipped because metadata were not persisted.",
+      "requirement": "Unknown-label audit",
+      "status": "complete"
+    },
+    {
+      "evidence": "/kaggle/working/agent-trace/artifacts/protocol_completion/02_transfer/transfer_metrics.csv",
+      "id": "EXT-01",
+      "note": "",
+      "requirement": "Held-out-model transfer",
+      "status": "complete"
+    },
+    {
+      "evidence": "/kaggle/working/agent-trace/artifacts/protocol_completion/02_transfer/transfer_metrics.csv",
+      "id": "EXT-02",
+      "note": "",
+      "requirement": "Held-out-scaffold transfer",
+      "status": "complete"
+    },
+    {
+      "evidence": "/kaggle/working/agent-trace/artifacts/protocol_completion/02_transfer/transfer_metrics.csv",
+      "id": "EXT-03",
+      "note": "",
+      "requirement": "Leave-one-domain-out transfer",
+      "status": "complete"
+    },
+    {
+      "evidence": "/kaggle/working/agent-trace/artifacts/protocol_completion/03_ablation/ablation_metrics.csv",
+      "id": "EXT-04",
+      "note": "File concentration skipped because the frozen registry contains no such feature.",
+      "requirement": "M3/M4 feature-family ablations",
+      "status": "complete"
+    },
+    {
+      "evidence": "/kaggle/working/agent-trace/artifacts/protocol_completion/04_controls/negative_controls.csv",
+      "id": "EXT-05",
+      "note": "",
+      "requirement": "Grouped-label permutation",
+      "status": "complete"
+    },
+    {
+      "evidence": "/kaggle/working/agent-trace/artifacts/protocol_completion/04_controls/negative_controls.csv",
+      "id": "EXT-06",
+      "note": "",
+      "requirement": "Arbitrary hash control",
+      "status": "complete"
+    },
+    {
+      "evidence": "/kaggle/working/agent-trace/artifacts/protocol_completion/04_controls/future_mutation.json",
+      "id": "EXT-07",
+      "note": "",
+      "requirement": "Future mutation invariant",
+      "status": "complete"
+    },
+    {
+      "evidence": "/kaggle/working/agent-trace/artifacts/protocol_completion/04_controls/negative_controls.csv",
+      "id": "EXT-08",
+      "note": "",
+      "requirement": "Diagnostic leakage oracle",
+      "status": "complete"
+    },
+    {
+      "evidence": "/kaggle/working/agent-trace/artifacts/protocol_completion/05_importance/hgb_grouped_permutation.csv",
+      "id": "EXT-09",
+      "note": "",
+      "requirement": "HGB grouped permutation importance",
+      "status": "complete"
+    },
+    {
+      "evidence": "/kaggle/working/agent-trace/artifacts/protocol_completion/06_confirmation/interactions.csv",
+      "id": "EXT-10",
+      "note": "",
+      "requirement": "Pre-specified interactions",
+      "status": "complete"
+    },
+    {
+      "evidence": "/kaggle/working/agent-trace/artifacts/protocol_completion/06_confirmation/confounding.csv",
+      "id": "EXT-11",
+      "note": "",
+      "requirement": "Confounding demonstration",
+      "status": "complete"
+    },
+    {
+      "evidence": "/kaggle/working/agent-trace/artifacts/protocol_completion/06_confirmation/nonlinearity.csv",
+      "id": "EXT-12",
+      "note": "",
+      "requirement": "Restricted nonlinear sensitivity",
+      "status": "complete"
+    },
+    {
+      "evidence": "/kaggle/working/agent-trace/artifacts/protocol_completion/06_confirmation/gee.csv",
+      "id": "EXT-13",
+      "note": "",
+      "requirement": "Confirmatory GEE sensitivity",
+      "status": "complete"
+    },
+    {
+      "evidence": "/kaggle/working/agent-trace/artifacts/protocol_completion/07_aggregate",
+      "id": "FINAL-01",
+      "note": "",
+      "requirement": "Aggregate tables and figures",
+      "status": "complete"
+    },
+    {
+      "evidence": "/kaggle/working/agent-trace/artifacts/protocol_completion/07_aggregate/protocol_audit.json",
+      "id": "FINAL-02",
+      "note": "",
+      "requirement": "Machine-readable protocol audit",
+      "status": "complete"
+    },
+    {
+      "evidence": "/kaggle/working/agent-trace/artifacts/protocol_completion/07_aggregate/project_status.json",
+      "id": "FINAL-03",
+      "note": "",
+      "requirement": "Project status and cost audit",
+      "status": "complete"
+    },
+    {
+      "evidence": "notebooks/01_results.ipynb",
+      "id": "FINAL-04",
+      "note": "",
+      "requirement": "Clean presentation notebook",
+      "status": "pending"
+    },
+    {
+      "evidence": "final report",
+      "id": "FINAL-05",
+      "note": "",
+      "requirement": "Final portfolio report",
+      "status": "pending"
+    },
+    {
+      "evidence": "all stage completion markers",
+      "id": "OPS-01",
+      "note": "",
+      "requirement": "CPU-only zero-cost contract",
+      "status": "complete"
+    },
+    {
+      "evidence": "docs/16_protocol_completion_kaggle_runbook.md",
+      "id": "OPS-02",
+      "note": "",
+      "requirement": "One Kaggle cell per stage",
+      "status": "complete"
+    },
+    {
+      "evidence": "/kaggle/working/agent-trace/artifacts/protocol_completion",
+      "id": "OPS-03",
+      "note": "",
+      "requirement": "Resumable immutable markers",
+      "status": "complete"
+    },
+    {
+      "evidence": "manual Kaggle Files confirmation",
+      "id": "OPS-04",
+      "note": "",
+      "requirement": "Download/checkpoint every stage",
+      "status": "pending"
+    },
+    {
+      "evidence": "final Git audit",
+      "id": "OPS-05",
+      "note": "",
+      "requirement": "Commit compact release files only",
+      "status": "pending"
+    }
+  ],
+  "status_counts": {
+    "complete": 34,
+    "pending": 4
+  }
+}
