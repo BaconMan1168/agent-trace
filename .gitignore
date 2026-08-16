@@ -179,6 +179,8 @@ artifacts/protocol_completion/**
 !artifacts/protocol_completion/07_aggregate/tables/**
 !artifacts/protocol_completion/07_aggregate/figures/
 !artifacts/protocol_completion/07_aggregate/figures/**
+!artifacts/release_supplement/
+!artifacts/release_supplement/**
 
 # Local run scratch
 .agenttrace/
