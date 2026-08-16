@@ -1,8 +1,17 @@
 [project]
 name = "agenttrace"
-version = "0.1.0"
+version = "1.1.0"
 description = "Interpretable early-warning telemetry for coding-agent failure"
 requires-python = ">=3.11"
+authors = [
+  {name = "Daniel Guirao"},
+]
+readme = "README.md"
+license = {file = "LICENSE"}
+
+[project.urls]
+Repository = "https://github.com/BaconMan1168/agent-trace"
+Documentation = "https://github.com/BaconMan1168/agent-trace/blob/main/INDEX.md"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

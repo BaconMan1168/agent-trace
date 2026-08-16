@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "status_as_of": "2026-08-16",
+  "portfolio_version": "1.1.0",
+  "project_type": "independent_research_portfolio",
+  "author": "Daniel Guirao",
+  "analysis_stages_complete": true,
+  "portfolio_release_complete": true,
+  "frozen_core_commit": "2779fa2",
+  "aggregate_generated_at_commit": "eee54d881b4442907af46562458100660e766de8",
+  "historical_aggregate_audit": {
+    "protocol_complete_at_generation": false,
+    "pending_at_generation": [
+      "FINAL-04",
+      "FINAL-05",
+      "OPS-04",
+      "OPS-05"
+    ],
+    "immutable": true
+  },
+  "post_aggregation_evidence": {
+    "FINAL-04": "notebooks/01_results.ipynb",
+    "FINAL-05": "docs/17_final_report.md",
+    "OPS-04": "author_attested; checkpoint archives are not part of the public release",
+    "OPS-05": ".gitignore and the committed compact release inventory"
+  },
+  "release_supplement": {
+    "path": "artifacts/release_supplement/completion.json",
+    "models_refit": false,
+    "frozen_results_modified": false
+  },
+  "public_integrity_check": "python -m src.reporting.verify_release"
+}

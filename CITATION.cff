@@ -1,0 +1,16 @@
+cff-version: 1.2.0
+message: "If you reference this independent research project, cite it as follows."
+title: "AgentTrace: Interpretable Early-Warning Signals for Coding-Agent Failure"
+type: software
+authors:
+  - family-names: Guirao
+    given-names: Daniel
+repository-code: "https://github.com/BaconMan1168/agent-trace"
+url: "https://github.com/BaconMan1168/agent-trace"
+version: 1.1.0
+date-released: 2026-08-16
+license: MIT
+abstract: >-
+  An independent empirical research project studying whether structural coding-agent
+  telemetry adds early failure-prediction value beyond coarse categorical task and
+  agent covariates, and how that signal transfers across models and scaffolds.
