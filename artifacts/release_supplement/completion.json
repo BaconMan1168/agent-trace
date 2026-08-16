@@ -1,0 +1,55 @@
+{
+  "bootstrap_resamples": 1000,
+  "checkpoint": 10,
+  "config_sha256": "e609a7f73278a2f77fbfe1b8178102b779d1846cc559595b5d919b976e4a05fa",
+  "dataset": "nvidia/Open-SWE-Traces",
+  "dataset_revision": "ad4805a5aa7de70d99cab0bb8f99b15304c76de0",
+  "frozen_results_modified": false,
+  "git_commit": "ce50e815961d42a4f34e76de662663cb21dddaf1",
+  "hosted_environment": "local",
+  "models_refit": false,
+  "outputs": {
+    "confirmatory_associations_K10.csv": {
+      "bytes": 1792,
+      "sha256": "896d62f5be01387b54f46057732c3f674e0e9e81a0c83ecd9796b7e359e3f90f"
+    },
+    "transfer_kind_differences_K10.csv": {
+      "bytes": 2894,
+      "sha256": "14b556734860cc9a75514a743a9f98c42ffaa680c5c9297795a2083c36d45b1a"
+    },
+    "transfer_metric_cis_K10.csv": {
+      "bytes": 17137,
+      "sha256": "2f2ccb2d4a553ab5a810cd8b7226051fe85414bce51bdbc59e9fc62dab557bca"
+    }
+  },
+  "packages": {
+    "PyYAML": "6.0.3",
+    "datasets": "5.0.1",
+    "huggingface_hub": "1.27.0",
+    "joblib": "1.5.3",
+    "matplotlib": "3.10.9",
+    "numpy": "2.0.2",
+    "pandas": "2.2.2",
+    "pyarrow": "25.0.1",
+    "pytest": "9.1.1",
+    "scikit-learn": "1.8.0",
+    "scipy": "1.16.3",
+    "statsmodels": "0.14.6",
+    "tqdm": "4.70.0"
+  },
+  "python_version": "3.12.12",
+  "sample_seed": 20260813,
+  "source_outputs": {
+    "01_evaluation/inferential_sensitivities.csv": {
+      "bytes": 5747,
+      "sha256": "442e548cd5f08e0b039de867799af1d4e17aecd5f51bc4e433cb7da7f88f2e00"
+    },
+    "02_transfer/transfer_predictions.parquet": {
+      "bytes": 1992353,
+      "sha256": "c9fa53d8d349ab9e167fcd0031828958117c98bdd53ef89134390ac5e4d0b17e"
+    }
+  },
+  "split_seed": 131313,
+  "stage": "release_supplement",
+  "timestamp_utc": "2026-08-16T11:06:48Z"
+}
