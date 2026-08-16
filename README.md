@@ -1,171 +1,174 @@
 # AgentTrace
+
 ## Interpretable Early-Warning Signals for Coding-Agent Failure
 
-**Status:** frozen core and protocol-completion analyses complete; compact results published
-**Primary dataset:** NVIDIA Open-SWE-Traces  
-**Compute requirement:** free hosted CPU only  
-**Local model training:** none  
-**Paid APIs:** none  
-**LLM inference required:** none
+**Status:** frozen study complete; compact results published<br>
+**Scale:** 20,000 trajectories · 99,593 fixed-prefix rows · 25 frozen core models<br>
+**Compute:** Kaggle CPU · $0 paid compute · no GPU, LLM inference, or neural training
 
-> **Research question:** Which model-agnostic behavioral telemetry signals predict eventual coding-agent success early in a run, how much predictive value do they add beyond task/model priors, and how well do those signals generalize across models and agent scaffolds?
+> **Research question:** Which model-agnostic behavioral telemetry signals predict eventual coding-agent success early in a run, how much value do they add beyond task/model priors, and how well do those signals generalize across models and agent scaffolds?
 
-## Why this project
+Coding-agent evaluation usually ends with one number: whether the final patch
+resolves the task. AgentTrace studies the process information hidden behind that
+number—exploration, edits, tests, repetition, errors, recovery, and validation—using
+only cheap structural telemetry available at fixed online checkpoints.
 
-Coding-agent evaluation usually ends with one number: whether the final patch resolves the task. But the trajectory contains a richer behavioral record—repository exploration, edits, tests, repeated commands, errors, file revisits, and validation. Recent work shows two things that motivate AgentTrace:
+The contribution is a leakage-safe study of incremental predictive value,
+calibration, low-FPR utility, and transportability. It is not a claim to introduce
+early failure prediction or a production-ready stopping policy.
 
-1. early failure prediction is possible, but existing monitors may use learned neural supervisors, policy signals, or trajectory text; and
-2. naive behavioral correlations can be badly confounded by task difficulty.
+## Headline findings
 
-AgentTrace therefore asks a narrower and more interpretable question: **can cheap structural telemetry, available online and independent of hidden reasoning, add robust predictive information beyond what we already know about the task and agent?**
+- Telemetry adds little beyond static priors at K=3–10, but paired
+  cluster-bootstrap improvements become consistent by K=20–30.
+- At K=30, combined logistic reaches ROC-AUC **0.629** and failure PR-AUC
+  **0.705**; HGB reaches **0.644** and **0.718**.
+- K=30 HGB catches only **13.8%** of failures near a 5% realized FPR and
+  **22.9%** near a 10% realized FPR.
+- Held-out-scaffold ROC-AUC at K=10 falls to **0.547–0.576**, so
+  target-domain validation remains necessary.
+- Grouped-label permutation and arbitrary-hash controls remain near chance
+  (ROC-AUC **0.513** and **0.495**), while a deliberately non-deployable
+  future-information oracle reaches **0.704**.
 
-The intended contribution is not “the first coding-agent failure predictor.” It is a carefully controlled study of **incremental predictive value, behavioral mechanisms, calibration, and transportability**.
+![Incremental telemetry value becomes clear at K=20–30](artifacts/protocol_completion/07_aggregate/figures/incremental_value.svg)
 
-The core experiment is frozen at commit `2779fa2`. Its 25 fitted models must not be
-rerun or modified. See `docs/15_protocol_completion_addendum.md` for the completion
-boundary and `docs/16_protocol_completion_kaggle_runbook.md` for the staged hosted
-execution.
+**Main conclusion:** structural telemetry provides moderate incremental value once
+enough behavior accumulates, but limited low-FPR recall and weak scaffold transfer
+prevent treating the monitor as a universal stopping rule.
 
-## Results in brief
+## Study design and leakage controls
 
-- Behavioral telemetry adds little beyond static priors at K=3–10, but the paired
-  cluster-bootstrap improvement is positive across all primary metrics by K=20–30.
-- At K=30, the combined logistic model reaches ROC-AUC 0.629 and failure PR-AUC
-  0.705; HGB reaches 0.644 and 0.718.
-- Low-FPR sensitivity remains limited: K=30 HGB catches 13.8% of failures near a
-  5% realized FPR and 22.9% near a 10% realized FPR.
-- Held-out-scaffold ROC-AUC at K=10 falls to 0.547–0.576, making target-domain
-  validation a central requirement rather than an afterthought.
-- Grouped-label permutation and arbitrary-hash controls remain near chance, while
-  a deliberately non-deployable future-information oracle performs substantially
-  better.
+| Design choice | Frozen implementation |
+|---|---|
+| Data | 20,000 labeled Open-SWE-Traces trajectories; 5,000 per model × scaffold domain |
+| Online checkpoints | K = 3, 5, 10, 20, and 30 observable actions |
+| Models | Prevalence, static logistic, telemetry logistic, combined logistic, and HGB |
+| Splits | All trajectories for an `instance_id` stay in one train/validation/test partition |
+| Uncertainty | Paired cluster bootstrap over `instance_id` for model differences |
+| Operational evaluation | Calibration plus failure recall near 5% and 10% FPR budgets |
+| Transfer | Held-out model, held-out scaffold, and leave-one-domain-out tests |
 
-Read the [final report](docs/17_final_report.md), open the
-[results notebook](notebooks/01_results.ipynb), or inspect the
-[compact aggregate release](artifacts/protocol_completion/07_aggregate/).
+Key guardrails:
 
-## Dataset
+- K is a fixed action count, never a fraction of final trajectory length.
+- Calibration and alert thresholds are chosen on validation data only.
+- Future actions, full trajectory length, and reference-patch properties are
+  excluded from deployable predictors.
+- Failure PR-AUC is interpreted with target prevalence, ROC-AUC, Brier score,
+  and log loss; lower Brier score and log loss are better.
+- Permutation importance measures predictive dependence, not causal effects.
+- The future-information oracle is a diagnostic leakage control and is always
+  non-deployable; retrospective lead time is analysis context, not a feature.
 
-AgentTrace uses NVIDIA's **Open-SWE-Traces** corpus, released in 2026. The source dataset contains **207,489 trajectories** (18.3 GB) across:
+The frozen core is anchored at commit `2779fa2`; its 25 fitted models must not be
+rerun or modified. The seven completion stages read those artifacts without
+refitting them.
 
-- **2 agent scaffolds:** OpenHands and SWE-agent;
-- **2 model families:** MiniMax-M2.5 and Qwen3.5-122B;
-- **4 model × scaffold domains** stored separately;
-- **9 programming languages**;
-- ordered trajectory histories containing assistant/tool interactions;
-- a `resolved` outcome (`1`, `0`, or `-1` when unavailable);
-- task and patch metadata.
+## Explore the results
 
-The public study does **not** require downloading or processing all 18.3 GB. The default protocol draws a deterministic, approximately shuffled **20,000 labeled-trajectory sample**: 5,000 from each model × scaffold domain. The sampling method is validated against known source marginals and all repeated instances remain grouped during splitting.
+- [Presentation notebook](notebooks/01_results.ipynb) — an output-free walkthrough
+  whose seven figures render directly on GitHub.
+- [Final research report](docs/17_final_report.md) — methods, results, limitations,
+  and interpretation.
+- [Claim audit](docs/18_claim_audit.md) — numerical statements mapped to committed
+  aggregate evidence.
+- [Seven SVG figures](artifacts/protocol_completion/07_aggregate/figures/) and
+  [ten compact tables](artifacts/protocol_completion/07_aggregate/tables/).
+- [Frozen protocol boundary](docs/15_protocol_completion_addendum.md) and
+  [one-cell-per-stage Kaggle runbook](docs/16_protocol_completion_kaggle_runbook.md).
+- [Literature positioning](docs/10_literature_positioning.md) and
+  [bibliography](CITATIONS.md).
 
-Why 20,000? It is large enough for strong statistical and predictive analysis while staying realistic on free hosted CPU. The project explicitly prioritizes methodological quality over needless compute consumption.
+## Reproduce or inspect
 
-## $0 / no-local-compute contract
+### Results-only route
 
-The complete published experiment must be reproducible without paid infrastructure.
+For reviewers who want to inspect the completed study without recomputation:
 
-**Allowed:**
-- Kaggle free CPU notebooks as the primary execution environment;
-- Google Colab free CPU as a fallback;
-- public Hugging Face dataset streaming;
-- open-source Python libraries;
-- ordinary local editing, Git, and browser use.
+```bash
+git clone https://github.com/BaconMan1168/agent-trace.git
+cd agent-trace
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-results.txt
+jupyter lab notebooks/01_results.ipynb
+```
 
-**Forbidden for the core experiment:**
-- paid API calls;
-- commercial LLM inference;
-- local LLM inference;
-- GPU-dependent training;
-- PyTorch/neural-network training;
-- generating new coding-agent trajectories;
-- requiring the user's laptop to run full ETL, bootstrap, or model fitting.
+The notebook reads only
+`artifacts/protocol_completion/07_aggregate/`. It performs no ETL, model fitting,
+bootstrap, permutation, or new analysis. Execution is optional because the
+narrative and figures render on GitHub without saved outputs.
 
-If a planned analysis cannot complete under free hosted CPU constraints, it must be simplified rather than moved to paid/local compute. See `docs/00_compute_and_cost_contract.md`.
+### Full reproduction route
 
-## Study design at a glance
+Full reproduction is a separate research workflow, not the portfolio quickstart.
+Use Kaggle CPU, the frozen dataset revision
+`ad4805a5aa7de70d99cab0bb8f99b15304c76de0`, sampling seed `20260813`, and split
+seed `131313`.
 
-### Fixed online checkpoints
+1. Read the [compute contract](docs/00_compute_and_cost_contract.md) and
+   [frozen protocol](docs/01_research_protocol.md).
+2. Follow the [core Kaggle runbook](docs/12_kaggle_execution_runbook.md).
+3. Respect the immutable frozen-core boundary in the
+   [completion addendum](docs/15_protocol_completion_addendum.md).
+4. Run the seven completion stages exactly as documented in the
+   [one-cell-per-stage runbook](docs/16_protocol_completion_kaggle_runbook.md),
+   preserving completion markers and download gates.
+5. Verify checkpoint sizes and SHA-256 digests before restoring any stage.
 
-Predictions are made after the first **K = 3, 5, 10, 20, and 30 observable agent actions**. A feature may use only events available by that checkpoint.
+Do not make local full-model fitting part of ordinary review.
 
-This deliberately avoids using “first 25% of the run,” because eventual trajectory length is future information.
+## Limitations
 
-### Behavioral telemetry
+- The corpus contains benchmark-style coding-agent trajectories, not
+  human-in-the-loop production sessions.
+- Only two model families and two scaffolds are represented.
+- Parser outputs inherit the limits of the source data and deterministic event
+  taxonomy.
+- Failure PR-AUC changes with target failure prevalence and cannot be compared
+  across domains in isolation.
+- Behavioral associations and permutation importance are not causal effects.
+- Low-FPR recall is too limited for autonomous early termination without new
+  target-domain validation and an explicit cost model.
 
-Examples include:
+## CPU-only / $0 compute statement
 
-- action/tool entropy;
-- repeated action bigrams and loops;
-- context-gathering before the first edit;
-- repeated-file reads and edits;
-- test/build/lint behavior;
-- command/tool error accumulation;
-- file-touch concentration;
-- exploration → implementation → verification transitions;
-- output-volume slope and acceleration;
-- edit/test cycling and recovery after errors.
+All published stages ran on free Kaggle CPU. The study used no GPU, paid API,
+LLM inference, neural model, or locally generated trajectories. Full ETL,
+bootstrap, and model fitting are intentionally kept off the ordinary local
+review path. If an analysis could not fit the free-hosted-CPU contract, the
+protocol required simplifying it rather than moving to paid infrastructure.
 
-No hidden chain-of-thought interpretation is required.
+See the [compute and cost contract](docs/00_compute_and_cost_contract.md) for the
+complete boundary.
 
-### Statistical analysis
+## Dataset and telemetry
 
-- task-clustered descriptive statistics;
-- standardized effect sizes and confidence intervals;
-- binomial GLM with cluster-robust standard errors by `instance_id`;
-- GEE only as a resource-permitting sensitivity analysis;
-- instance-level bootstrap / permutation tests;
-- pre-specified interactions for model/scaffold transportability;
-- within-task successful-vs-failed comparisons where repeated outcomes permit them;
-- multiplicity correction.
+AgentTrace uses NVIDIA Open-SWE-Traces, a 2026 corpus of 207,489 trajectories
+across OpenHands and SWE-agent with MiniMax-M2.5 and Qwen3.5-122B. The study draws
+a deterministic labeled sample rather than processing all 18.3 GB locally.
 
-### Predictive analysis
+Telemetry includes action diversity, repeated bigrams and loops, context gathering
+before the first edit, test/build/lint behavior, command errors and recovery,
+file-touch concentration, workflow transitions, output-volume dynamics, and
+edit/test cycling. No hidden chain-of-thought interpretation is required.
 
-CPU-only scikit-learn models:
+The CPU-only predictive benchmark compares prevalence, static-prior logistic,
+telemetry-only logistic, combined logistic, and
+`HistGradientBoostingClassifier`. Evaluation covers ranking, probability quality,
+low-FPR warning performance, grouped uncertainty, transfer, and feature-family
+ablations.
 
-1. prevalence baseline;
-2. static-prior logistic regression;
-3. telemetry-only logistic regression;
-4. static + telemetry logistic regression (**primary predictive model**);
-5. HistGradientBoostingClassifier (**nonlinear benchmark**).
+## Research positioning
 
-Evaluation emphasizes not just ranking but **probability quality and operational warning performance**:
-
-- ROC-AUC;
-- PR-AUC for failure;
-- Brier score and log loss;
-- reliability/calibration curves;
-- failure recall at 5% and 10% false-positive-rate budgets;
-- alert lead actions;
-- cross-model and cross-scaffold transfer;
-- feature-family ablations.
-
-## Key methodological guardrails
-
-- All trajectories sharing an `instance_id` stay in the same train/validation/test partition.
-- Sampling preserves natural outcome prevalence among labeled rows; it does not artificially balance success/failure.
-- The final model patch, full trajectory length, remaining steps, and future actions are forbidden predictors.
-- Reference-patch complexity may be used only as an **offline inferential sensitivity control**, never in the deployable early-warning predictor.
-- Thresholds and calibration are selected using validation data only.
-- Test-set performance is evaluated once after analysis choices are frozen.
-- Bootstrap resampling occurs at the task/instance level, not the trajectory row level.
-- Statistical association is not described as causal.
-
-## Why the positioning is defensible
-
-Several recent projects overlap with pieces of this problem:
-
-- **AgentStop (2026)** uses low-cost execution signals to terminate likely failures early.
-- **Fail-Fast, Restart-Smart (2026)** trains a 0.6B learned monitor on observable trajectory prefixes.
-- **Beyond Resolution Rates (2026)** shows that task difficulty can reverse naive behavior–outcome conclusions and finds context gathering and validation associated with success.
-- **TraceProbe / What Resolve Rate Hides (2026)** builds a deterministic action taxonomy for coding-agent trace diagnosis.
-
-AgentTrace is designed around the gap left between them: **large-sample, interpretable, leakage-safe telemetry analysis with explicit incremental-value and cross-domain calibration tests, requiring no learned LLM supervisor.**
-
-See `docs/10_literature_positioning.md` and `CITATIONS.md` before writing any novelty claims.
+AgentTrace occupies the gap between learned trajectory monitors and descriptive
+trace taxonomies: large-sample, interpretable, leakage-safe telemetry analysis with
+explicit incremental-value, calibration, and cross-domain tests, requiring no
+learned LLM supervisor. See the [literature review](docs/10_literature_positioning.md)
+before writing novelty claims.
 
 ## Repository map
-
-Start with `INDEX.md`.
 
 ```text
 AgentTrace/
@@ -174,47 +177,23 @@ AgentTrace/
 ├── CITATIONS.md
 ├── LICENSE
 ├── requirements.txt
-├── pyproject.toml
-├── .gitignore
-├── config/
-│   ├── experiment.yaml
-│   └── features.yaml
-├── docs/
-│   ├── 00_compute_and_cost_contract.md
-│   ├── 01_research_protocol.md
-│   ├── 02_dataset_and_sampling.md
-│   ├── 03_event_taxonomy_and_features.md
-│   ├── 04_leakage_splits_and_design.md
-│   ├── 05_statistical_analysis_plan.md
-│   ├── 06_predictive_modeling_plan.md
-│   ├── 07_evaluation_and_robustness.md
-│   ├── 08_visualization_and_story.md
-│   ├── 09_repo_and_reproducibility.md
-│   ├── 10_literature_positioning.md
-│   ├── 11_reporting_and_portfolio.md
-│   ├── 12_kaggle_execution_runbook.md
-│   ├── 13_limitations_and_threats.md
-│   ├── 14_setup_checklist.md
-│   ├── 15_protocol_completion_addendum.md
-│   ├── 16_protocol_completion_kaggle_runbook.md
-│   └── 17_final_report.md
-├── src/                         # importable pipeline and analysis code
-├── tests/                       # parser, leakage, statistics, and model tests
+├── requirements-results.txt
+├── config/                       # frozen experiment and feature definitions
+├── docs/                         # protocol, runbooks, final report, audits
+├── src/                          # importable pipeline and analysis code
+├── tests/                        # parser, leakage, statistics, and model tests
 ├── notebooks/
 │   ├── 00_kaggle_run.ipynb
-│   ├── 01_results.ipynb
-│   └── README.md
-├── data/
-│   └── .gitkeep
-├── artifacts/
-│   └── .gitkeep
-└── .private/                    # optional local notes; intentionally Git-ignored
+│   └── 01_results.ipynb
+├── artifacts/protocol_completion/07_aggregate/
+│   ├── tables/                   # 10 compact CSV tables
+│   ├── figures/                  # 7 SVG figures
+│   └── completion.json
+└── .github/workflows/test.yml    # lightweight pytest CI only
 ```
 
-## Expected final portfolio signal
+The project’s portfolio signal is the research pipeline:
 
-The value of AgentTrace is the research pipeline:
-
-**nested traces → deterministic event normalization → leakage-safe prefixes → vectorized telemetry → clustered statistical inference → calibrated grouped ML → domain-shift analysis → interpretable failure analysis**.
-
-That provides substantial evidence of Pandas, NumPy, SciPy/statsmodels, scikit-learn, experimental design, data engineering, and research judgment without turning the project into another LLM application.
+**nested traces → deterministic event normalization → leakage-safe prefixes →
+vectorized telemetry → clustered inference → calibrated grouped ML → domain-shift
+analysis → interpretable failure analysis**.

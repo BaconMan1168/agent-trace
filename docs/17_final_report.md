@@ -51,9 +51,13 @@ The design fixes several leakage controls before test evaluation:
 - failure PR-AUC is interpreted together with prevalence, ROC-AUC, Brier score,
   and log loss.
 
-The 20,000 trajectories, 25 core fitted models, 74,605 frozen predictions, and
-core evaluation were frozen at commit `2779fa2`. Protocol-completion stages read
-those artifacts but did not modify or refit the core models.
+The 20,000 trajectories, 25 core fitted models, and core evaluation were frozen
+at commit `2779fa2`. Protocol-completion stages read those artifacts but did not
+modify or refit the core models.
+
+The [claim audit](18_claim_audit.md) maps each numerical result below to its
+committed aggregate table and records the direction used for lower-is-better
+metrics.
 
 ![Sample audit](../artifacts/protocol_completion/07_aggregate/figures/sample_audit.svg)
 
@@ -65,10 +69,11 @@ PR-AUC (−0.0003 to 0.0217). Its Brier difference is −0.0011 (−0.0029 to
 0.0009). Each interval still includes no improvement.
 
 By K=20, the combined model improves ROC-AUC by 0.0263 (0.0098 to 0.0405),
-failure PR-AUC by 0.0331 (0.0171 to 0.0463), and Brier by 0.0038 in the favorable
-direction (the candidate-minus-reference difference is −0.0038, with interval
-−0.0062 to −0.0011). At K=30 the corresponding improvements are 0.0302,
-0.0370, and 0.0049, with intervals excluding zero.
+failure PR-AUC by 0.0331 (0.0171 to 0.0463), and lowers Brier by 0.0038 (the
+candidate-minus-reference interval is −0.0062 to −0.0011). At K=30, the ROC-AUC
+and failure-PR-AUC improvements are 0.0302 and 0.0370, while Brier falls by
+0.0049 (candidate-minus-reference interval −0.0073 to −0.0025). All three
+intervals exclude zero. Lower Brier score and log loss are better throughout.
 
 This timing is substantively important: telemetry is not a strong replacement
 for static priors in the first few actions. Its incremental value becomes
@@ -78,7 +83,7 @@ reproducible only once a meaningful behavioral history exists.
 
 ## 4. Nonlinearity helps, but the ceiling remains moderate
 
-The held-out K=10 results are:
+The held-out K=10 results are (lower Brier and ECE are better):
 
 | Model | ROC-AUC | Failure PR-AUC | Brier | ECE |
 |---|---:|---:|---:|---:|
@@ -169,10 +174,10 @@ rate × model family survives Holm correction (adjusted p=0.0078; interaction od
 ratio 1.10, 95% CI 1.04–1.17). This is evidence of association heterogeneity, not
 causality. The optional confirmatory GEE completed successfully.
 
-A post-hoc confounding demonstration also attenuates the standardized association
-for context actions before first edit: the odds ratio changes from 0.839 naively
-to 0.876 after task/agent adjustment and 0.909 after adding final trajectory length.
-The final-length version is explicitly retrospective and non-deployable.
+A post-hoc confounding demonstration attenuates the standardized association for
+context actions before first edit as task/agent controls and then final trajectory
+length are added. The final-length specification is explicitly retrospective and
+non-deployable; it is diagnostic evidence about confounding, not an online model.
 
 ## 10. Limitations
 
@@ -210,6 +215,23 @@ the historical marker is not rewritten.
 Raw trajectories, prefix tables, predictions, fitted objects, per-fit runs, and ZIP
 checkpoints remain ignored. Only compact release tables, figures, audit metadata,
 documentation, and the output-free presentation notebook are committed.
+
+### Results-only inspection
+
+Reviewers can install `requirements-results.txt` and open
+[`notebooks/01_results.ipynb`](../notebooks/01_results.ipynb). The notebook reads
+only the committed `07_aggregate` tables and figures; it does not run ETL, fitting,
+bootstrap, permutation, or new analysis, and its figures render without execution.
+
+### Full experimental reproduction
+
+Researchers should use Kaggle CPU with dataset revision
+`ad4805a5aa7de70d99cab0bb8f99b15304c76de0`, sample seed `20260813`, and split
+seed `131313`. The [core runbook](12_kaggle_execution_runbook.md),
+[frozen-boundary addendum](15_protocol_completion_addendum.md), and
+[one-cell-per-stage completion runbook](16_protocol_completion_kaggle_runbook.md)
+define the immutable markers, execution order, download gates, and checksum
+verification. Full fitting is intentionally not part of the portfolio quickstart.
 
 ## 12. Conclusion
 
