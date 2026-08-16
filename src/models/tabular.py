@@ -127,6 +127,63 @@ def assert_no_group_leakage(
         raise ValueError(f"Groups assigned to multiple splits: {preview}")
 
 
+def split_balance_audit(
+    frame: pd.DataFrame,
+    *,
+    group_column: str = "instance_id",
+    split_column: str = "split",
+    outcome_column: str = "resolved",
+    categorical_columns: Sequence[str] = (),
+    identity_column: str = "trajectory_id",
+) -> pd.DataFrame:
+    """Summarize observed split balance without implying stratified assignment."""
+    required = {group_column, split_column, outcome_column}
+    missing = sorted(required - set(frame.columns))
+    if missing:
+        raise KeyError(f"Missing split-audit columns: {', '.join(missing)}")
+    assert_no_group_leakage(
+        frame, group_column=group_column, split_column=split_column
+    )
+
+    working = frame.copy()
+    if identity_column in working:
+        working = working.drop_duplicates(identity_column)
+    available = [column for column in categorical_columns if column in working]
+    rows: list[dict[str, object]] = []
+
+    def append_rows(variable: str, values: pd.Series) -> None:
+        labeled = working.assign(_audit_level=values.astype("string").fillna("__MISSING__"))
+        level_totals = labeled.groupby("_audit_level", dropna=False).agg(
+            level_rows=(outcome_column, "size"),
+            level_clusters=(group_column, "nunique"),
+        )
+        for (level, split), subset in labeled.groupby(
+            ["_audit_level", split_column], sort=True, dropna=False
+        ):
+            totals = level_totals.loc[level]
+            rows.append(
+                {
+                    "variable": variable,
+                    "level": str(level),
+                    "split": str(split),
+                    "n_rows": int(len(subset)),
+                    "n_clusters": int(subset[group_column].nunique()),
+                    "row_fraction_within_level": float(
+                        len(subset) / totals["level_rows"]
+                    ),
+                    "cluster_fraction_within_level": float(
+                        subset[group_column].nunique() / totals["level_clusters"]
+                    ),
+                    "success_prevalence": float(subset[outcome_column].mean()),
+                }
+            )
+
+    append_rows("__OVERALL__", pd.Series("__ALL__", index=working.index))
+    for column in available:
+        append_rows(column, working[column])
+    return pd.DataFrame(rows)
+
+
 def _preprocessor(
     numeric_features: Sequence[str],
     categorical_features: Sequence[str],

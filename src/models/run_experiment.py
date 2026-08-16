@@ -24,6 +24,7 @@ from src.models.tabular import (
     assert_no_group_leakage,
     build_model_suite,
     grouped_split,
+    split_balance_audit,
 )
 from src.runtime import DEFAULT_CONFIG, ROOT, load_config, run_metadata, write_json
 
@@ -124,6 +125,13 @@ def run_modeling(
     telemetry = _telemetry_features(working, features_path)
     model_features = [*static_categorical, *telemetry]
 
+    first_checkpoint = int(working["checkpoint"].min())
+    split_audit = split_balance_audit(
+        working[working["checkpoint"] == first_checkpoint],
+        group_column=config["split"]["group_column"],
+        categorical_columns=("domain", "model_family", "scaffold", "language", "category"),
+    )
+
     metrics_rows: list[dict[str, Any]] = []
     prediction_frames: list[pd.DataFrame] = []
     cv_frames: list[pd.DataFrame] = []
@@ -216,6 +224,7 @@ def run_modeling(
     metrics.to_csv(output_dir / "model_metrics.csv", index=False)
     predictions.to_parquet(output_dir / "predictions.parquet", index=False)
     mapping.to_parquet(output_dir / "split_mapping.parquet", index=False)
+    split_audit.to_csv(output_dir / "split_balance.csv", index=False)
     if cv_frames:
         pd.concat(cv_frames, ignore_index=True).to_csv(output_dir / "cv_results.csv", index=False)
     write_json(output_dir / "thresholds.json", thresholds_out)

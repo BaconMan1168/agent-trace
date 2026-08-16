@@ -9,6 +9,7 @@ from src.models.tabular import (
     build_model_suite,
     grouped_split,
     run_smoke_test,
+    split_balance_audit,
 )
 
 
@@ -30,6 +31,32 @@ def test_grouped_split_is_deterministic_and_has_no_leakage():
         "validation": 3,
         "test": 3,
     }
+
+
+def test_split_balance_audit_reports_observed_not_promised_balance():
+    frame = pd.DataFrame(
+        {
+            "trajectory_id": [f"trace-{index}" for index in range(12)],
+            "instance_id": np.repeat([f"task-{index}" for index in range(6)], 2),
+            "domain": ["a", "b"] * 6,
+            "resolved": [0, 1] * 6,
+        }
+    )
+    assigned = grouped_split(
+        frame,
+        train_size=0.5,
+        validation_size=1 / 6,
+        test_size=1 / 3,
+        random_state=3,
+    )
+
+    audit = split_balance_audit(assigned, categorical_columns=["domain"])
+
+    assert set(audit["variable"]) == {"__OVERALL__", "domain"}
+    overall = audit[audit["variable"] == "__OVERALL__"]
+    assert overall["n_rows"].sum() == len(frame)
+    assert overall["n_clusters"].sum() == frame["instance_id"].nunique()
+    assert overall["row_fraction_within_level"].sum() == pytest.approx(1.0)
 
 
 def test_forbidden_column_scanner_rejects_leakage():
