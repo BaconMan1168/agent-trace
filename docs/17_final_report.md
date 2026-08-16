@@ -12,8 +12,9 @@ fixed online prefixes at K = 3, 5, 10, 20, and 30 observable actions. All repeat
 trajectories for an `instance_id` remain grouped during splitting and uncertainty
 estimation.
 
-Telemetry adds little beyond those four static covariates through K=10, but its
-incremental value becomes clear by K=20–30. At K=30, combined logistic reaches
+Telemetry adds little beyond those four static covariates through K=10. Pointwise
+evidence appears at K=20–30, although the exact emergence checkpoint is not
+familywise-confirmed. At K=30, combined logistic reaches
 ROC-AUC 0.629 and failure PR-AUC 0.705; a nonlinear HGB benchmark reaches 0.644
 and 0.718. These are
 moderate, not decisive, discrimination levels. Low-false-positive-rate recall
@@ -74,8 +75,9 @@ boundary and overstate generalization. Learned preprocessing and grouped
 cross-validation are confined to training data.
 
 Future actions, final trajectory length, and reference-patch properties are
-excluded from deployable predictors. A future-mutation invariant separately tests
-that changing post-prefix events does not change frozen prefix features.
+excluded from deployable predictors. A deterministic repository fixture separately
+tests that changing post-prefix events does not change its prefix features; this
+control did not rerun frozen real-data extraction.
 
 ### Predictive models
 
@@ -136,10 +138,10 @@ they do not revise the 25 core models.
 | **Stage 1 — Evaluation** | Task-clustered confidence intervals, calibration, subgroups, low-FPR recall, retrospective lead time, and error cases | How uncertain, calibrated, heterogeneous, and operationally useful is the frozen result? |
 | **Stage 2 — Transfer** | Held-out model, scaffold, and model × scaffold domain evaluation | Does the signal transport to a different agent setting? |
 | **Stage 3 — Ablation** | Retrain after removing each feature family | Can the remaining features compensate for the removed family? |
-| **Stage 4 — Controls** | Grouped-label permutation, arbitrary hash, future-mutation invariant, and a deliberately non-deployable leakage oracle | Does the pipeline reject noise, respect the prefix boundary, and detect intentionally leaked signal? |
+| **Stage 4 — Controls** | Grouped-label permutation, arbitrary hash, a deterministic future-mutation fixture, and a deliberately non-deployable leakage oracle | Does the pipeline reject noise, test prefix-boundary implementation, and detect intentionally leaked signal? |
 | **Stage 5 — Permutation importance** | Keep fitted HGB fixed and scramble feature families on held-out data | What does the trained model currently depend on? |
 | **Stage 6 — Confirmation** | Interactions, confounding adjustment, nonlinearity, GEE, and multiplicity correction | Which pre-specified associations survive alternative specifications and correction? |
-| **Stage 7 — Aggregation** | Package evidence into 10 compact tables, 7 figures, and audit metadata | Can the complete evidence be reviewed without raw or per-fit artifacts? |
+| **Stage 7 — Aggregation** | Package evidence into 10 compact tables, 7 figures, and audit metadata | Can the principal evidence be reviewed without raw or per-fit artifacts? |
 
 **Ablation and permutation importance answer different questions.** Ablation
 retrains without a feature family and tests whether the remaining features can
@@ -167,7 +169,7 @@ intervals exclude zero. Lower Brier score and log loss are better throughout.
 
 This timing is central to the result: telemetry adds little to the four static
 covariates in the first few actions. Its pointwise paired intervals exclude zero
-for several metrics after approximately 20–30 observable actions have accumulated.
+for several metrics at K=20 and K=30.
 The intervals were not multiplicity-adjusted across five checkpoints and four
 metrics, so the exact emergence checkpoint is descriptive rather than a
 familywise-confirmed boundary.
@@ -189,9 +191,11 @@ HGB reaches 0.644 and 0.718. For HGB, the cluster-bootstrap intervals are
 0.619–0.667 for ROC-AUC and 0.687–0.749 for failure PR-AUC.
 
 HGB improves failure PR-AUC over combined logistic at all five checkpoints by
-0.013–0.024, with paired intervals above zero. Its broader ROC-AUC and
-probability-score advantage becomes clear at K=20–30. This supports a modest
-nonlinear benefit, not a claim that the outcomes are highly predictable.
+0.013–0.024, with pointwise paired intervals above zero. Its broader ROC-AUC and
+probability-score pointwise intervals exclude zero at K=20–30. These comparisons
+were not multiplicity-adjusted across checkpoints and metrics, so they support a
+modest exploratory nonlinear benefit, not a familywise claim or evidence that the
+outcomes are highly predictable.
 
 ### Low-FPR recall remains limited
 
@@ -224,7 +228,7 @@ describe predictive dependence and compensation, not causal feature effects.
 
 ![Feature-family ablations](../artifacts/protocol_completion/07_aggregate/figures/ablation_K10.svg)
 
-### Scaffold transfer has the weakest paired transfer performance
+### Exploratory paired contrasts identify weak scaffold transfer
 
 At K=10, held-out-model ROC-AUC ranges from 0.580 to 0.606 across the two model
 directions. Held-out-scaffold ROC-AUC is lower: 0.547–0.576. Leave-one-domain-out
@@ -232,12 +236,18 @@ ROC-AUC ranges from 0.562 to 0.606 for combined logistic and 0.562 to 0.600 for
 HGB. Failure PR-AUC varies more widely because target failure prevalence changes,
 so it must not be compared across domains in isolation.
 
-The frozen-prediction release supplement adds 1,000-draw task-cluster intervals
-and paired transfer-kind comparisons. At K=10, scaffold-transfer ROC-AUC is 0.068
+The frozen-prediction release supplement adds post-release 1,000-draw task-cluster
+intervals and exploratory paired transfer-kind comparisons. At K=10,
+scaffold-transfer ROC-AUC is 0.068
 lower than held-out-model transfer for combined logistic (95% paired interval
 −0.092 to −0.044) and 0.070 lower for HGB (−0.094 to −0.044). Relative to
 leave-one-domain-out transfer, it is 0.038 lower for combined logistic
 (−0.060 to −0.017) and 0.049 lower for HGB (−0.069 to −0.029).
+
+These supplemental intervals are pointwise and were not adjusted across models,
+metrics, or reference kinds. The held-out-model versus held-out-scaffold contrast
+is the cleaner comparison; leave-one-domain-out uses more source domains and
+training data than held-out-scaffold.
 
 The asymmetry matters. A monitor trained in one scaffold/domain should not be
 assumed portable to another merely because its features are model-agnostic.
@@ -266,12 +276,15 @@ their ROC-AUC values are 0.513 and 0.495. A deliberately non-deployable oracle
 using final length and reference-patch properties reaches ROC-AUC 0.704 and
 failure PR-AUC 0.772. This diagnostic contrast shows that the evaluation detects
 stronger signal when future information is deliberately introduced. The
-future-mutation invariant also passed, confirming that changing post-prefix events
-does not alter frozen prefix features.
+future-mutation fixture also passed: mutating two post-prefix rows did not change
+features in a deterministic repository fixture. Frozen real-data feature
+extraction was not rerun for this control.
 
-The seven-feature K=10 adjusted association family is now public in the frozen
-evidence supplement, with Holm correction across the seven tests. H1 is contradicted
-at this checkpoint: more context actions before the first edit are associated with
+The release supplement includes a post-release exploratory summary of seven frozen
+K=10 adjusted coefficients, with Holm correction across the seven displayed rows.
+This is not the original 35-coefficient core multiplicity family and does not fully
+recover the planned confirmatory analysis. Within this displayed summary, H1 is
+contradicted at this checkpoint: more context actions before the first edit are associated with
 lower resolution odds (OR 0.895, 95% CI 0.859–0.934; adjusted p < 0.00001), which
 may reflect residual task difficulty or struggle rather than a harmful effect of
 context gathering. H2 is inconclusive for test count and test-after-edit. H3 is
@@ -295,8 +308,9 @@ non-deployable; it is diagnostic evidence about confounding, not an online model
 
 Five interpretations organize the evidence. First, telemetry adds little at
 K=3–10: early actions provide too little behavioral history for a clear gain over
-the four coarse static covariates. Second, pointwise incremental evidence becomes
-clear at K=20–30, supporting moderate signal emergence rather than immediate warning.
+the four coarse static covariates. Second, pointwise incremental evidence appears
+at K=20–30; the precise emergence checkpoint remains descriptive rather than
+familywise-confirmed.
 Third, HGB's advantage over combined logistic is modest, suggesting some
 useful nonlinearity without a high predictive ceiling. Fourth, limited recall near
 5% and 10% FPR constrains operational use even where aggregate ranking and
@@ -345,11 +359,12 @@ The 20,000 trajectories, 99,593 prefix rows, 25 core fitted models, 74,605 froze
 predictions, and core evaluation were frozen at commit `2779fa2`. All seven
 protocol-completion stages ran on Kaggle CPU with no GPU, paid API, LLM inference,
 or neural training. Each stage wrote an immutable completion marker and
-downloadable checkpoint. The seven downloaded archives were verified locally
-against their recorded byte sizes and SHA-256 digests before restoration.
+downloadable checkpoint. Local verification of the seven downloaded archives is
+author-attested because the ZIPs are not public; restored committed outputs can be
+independently checked against their manifests.
 
-The [claim audit](18_claim_audit.md) maps every numerical result in this report to
-committed aggregate evidence. The committed
+The [claim audit](18_claim_audit.md) maps the principal numerical results in this
+report to committed aggregate evidence. The committed
 [aggregate completion marker](../artifacts/protocol_completion/07_aggregate/completion.json)
 records 19 release outputs: 10 compact tables, 7 SVG figures, the protocol audit,
 and project status. The immutable audit was generated before the final archive was
@@ -360,9 +375,11 @@ the historical marker is not rewritten.
 
 [`RELEASE_STATUS.json`](../RELEASE_STATUS.json) records completion of the later
 notebook, report, and Git-finalization gates. The separate
-[release supplement](../artifacts/release_supplement/) publishes the K=10
-confirmatory association family and transfer uncertainty derived from frozen stage
-outputs without refitting models or modifying historical Stage 7 artifacts.
+[release supplement](../artifacts/release_supplement/) publishes an exploratory
+K=10 hypothesis summary and pointwise transfer uncertainty derived locally on CPU
+from frozen stage outputs, without refitting models or modifying historical Stage
+7 artifacts. The frozen core and Stages 1–7 ran on Kaggle CPU; total paid compute
+remained $0.
 
 Raw trajectories, prefix tables, predictions, fitted objects, per-fit runs, and ZIP
 checkpoints remain ignored and are not part of the public release. Only compact
@@ -386,9 +403,10 @@ python -m src.reporting.verify_release
 
 ### Computational replication
 
-Researchers should use Kaggle CPU with dataset revision
-`ad4805a5aa7de70d99cab0bb8f99b15304c76de0`, sample seed `20260813`, and split
-seed `131313`. The [core runbook](12_kaggle_execution_runbook.md),
+Researchers should use Kaggle CPU with the
+[pinned Open-SWE-Traces revision](https://huggingface.co/datasets/nvidia/Open-SWE-Traces/tree/ad4805a5aa7de70d99cab0bb8f99b15304c76de0),
+sample seed `20260813`, and split seed `131313`. The
+[core runbook](12_kaggle_execution_runbook.md),
 [frozen-boundary addendum](15_protocol_completion_addendum.md), and
 [one-cell-per-stage completion runbook](16_protocol_completion_kaggle_runbook.md)
 define the immutable markers, execution order, download gates, and checksum
@@ -402,9 +420,9 @@ intentionally not part of the portfolio quickstart.
 Under the frozen configuration, cheap structural telemetry contains repeatable
 information about eventual coding-agent failure, but the signal emerges gradually
 and transfers imperfectly.
-The strongest defensible claim is that behavior adds moderate predictive value
-beyond model family, scaffold, language, and issue category by approximately
-20–30 observable actions. The
+The strongest defensible claim is that pointwise evidence for moderate predictive
+value beyond model family, scaffold, language, and issue category appears at
+K=20–30; the exact emergence checkpoint is descriptive. The
 strongest caution is equally important: low-FPR sensitivity and cross-scaffold
 transportability remain limiting, so this monitor is not a universal stopping
 policy.

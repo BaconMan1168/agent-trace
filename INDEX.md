@@ -41,7 +41,7 @@ precedence when planned and executed work differ:
 
 - **`docs/19_portfolio_case_study.md`** — concise portfolio narrative and verified resume bullets.
 - **`docs/20_interview_walkthrough.md`** — timed five-minute explanation and follow-up questions.
-- **`artifacts/release_supplement/`** — confirmatory outcomes and transfer uncertainty derived from frozen predictions.
+- **`artifacts/release_supplement/`** — exploratory K=10 hypothesis summary and pointwise transfer uncertainty derived from frozen outputs.
 - **`notebooks/01_results.ipynb`** — output-free visual walkthrough using only committed evidence.
 - **`src/reporting/verify_release.py`** — SHA-256 and size verification for all 22 committed research outputs.
 

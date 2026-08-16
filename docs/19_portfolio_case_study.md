@@ -49,7 +49,8 @@ held-out-scaffold ROC-AUC falls to 0.547–0.576. A monitor trained in one scaff
 should therefore not be assumed portable to another. In paired K=10 comparisons,
 scaffold-transfer ROC-AUC is 0.068 below held-out-model transfer for combined
 logistic (95% interval −0.092 to −0.044) and 0.070 below it for HGB
-(−0.094 to −0.044).
+(−0.094 to −0.044). These post-release exploratory intervals are pointwise and
+not adjusted across supplemental comparisons.
 
 ![Transfer matrix](../artifacts/protocol_completion/07_aggregate/figures/transfer_K10.svg)
 
@@ -58,7 +59,8 @@ output volume, and action diversity have the largest grouped HGB permutation
 importance, but even the largest ablation loss is only 0.006 failure PR-AUC.
 These are predictive dependencies, not causal effects.
 
-The pre-specified K=10 association checks also resist a one-sided success story.
+The post-release K=10 hypothesis-association summary also resists a one-sided
+success story.
 H1 is contradicted, H2 and H4 are inconclusive, H3 is supported for repeated
 bigrams but not file churn, and H5 has the expected direction with a practically
 tiny odds ratio. The project reports those outcomes rather than retrofitting the
@@ -85,10 +87,9 @@ structure, not whether a larger neural monitor could absorb trajectory text.
 > task-grouped splits, clustered bootstrap uncertainty, calibration, controls,
 > ablations, and domain-transfer tests.
 
-> Showed that structural telemetry adds measurable failure-prediction value after
-> 20–30 actions, while identifying limited low-FPR recall and degraded
-> cross-scaffold transportability through negative controls, held-out transfer,
-> and feature-family analysis.
+> Found pointwise evidence of incremental telemetry value at K=20–30 while
+> identifying limited low-FPR recall and degraded cross-scaffold transportability
+> through negative controls, held-out transfer, and feature-family analysis.
 
 ## Project links
 

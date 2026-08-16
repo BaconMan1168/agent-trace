@@ -1,6 +1,6 @@
 # Final report claim audit
 
-This audit maps every numerical result in
+This audit maps the principal numerical results in
 [`17_final_report.md`](17_final_report.md) to the immutable compact aggregate under
 `artifacts/protocol_completion/07_aggregate/` or the separately committed
 frozen-evidence supplement under `artifacts/release_supplement/`. Values were
@@ -21,11 +21,11 @@ aggregate files were not modified.
 | K=10 grouped permutation importance | [`hgb_importance.csv`](../artifacts/protocol_completion/07_aggregate/tables/hgb_importance.csv) | `checkpoint=10`, `metric=failure_pr_auc` | Matches; interpreted as predictive dependence, not causality |
 | K=10 HGB feature-family ablations | [`ablations.csv`](../artifacts/protocol_completion/07_aggregate/tables/ablations.csv) | `checkpoint=10`, HGB, non-full families | Matches; largest losses are 0.0060 and 0.0037 |
 | K=10 held-out model, scaffold, and domain ROC-AUC ranges | [`transfer.csv`](../artifacts/protocol_completion/07_aggregate/tables/transfer.csv) | Group by `transfer_kind` and `model` | Matches after rounding; failure PR-AUC is not compared without target prevalence context |
-| K=10 transfer intervals and paired transfer-kind differences | [`transfer_metric_cis_K10.csv`](../artifacts/release_supplement/transfer_metric_cis_K10.csv) and [`transfer_kind_differences_K10.csv`](../artifacts/release_supplement/transfer_kind_differences_K10.csv) | `metric=roc_auc`, combined logistic and HGB | Matches 1,000-draw task-cluster bootstrap; paired kind contrasts reuse identical cluster draws |
+| K=10 transfer intervals and paired transfer-kind differences | [`transfer_metric_cis_K10.csv`](../artifacts/release_supplement/transfer_metric_cis_K10.csv) and [`transfer_kind_differences_K10.csv`](../artifacts/release_supplement/transfer_kind_differences_K10.csv) | `metric=roc_auc`, combined logistic and HGB | Matches 1,000-draw task-cluster bootstrap; post-release paired contrasts reuse identical cluster draws and are pointwise/unadjusted |
 | K=10 subgroup ROC-AUC and Brier ranges | [`subgroups.csv`](../artifacts/protocol_completion/07_aggregate/tables/subgroups.csv) | `model=hist_gradient_boosting`, `eligible=true` | Matches after rounding; no uniform-reliability claim is made |
 | Negative controls and diagnostic oracle | [`negative_controls.csv`](../artifacts/protocol_completion/07_aggregate/tables/negative_controls.csv) | All three rows | Matches; the oracle uses future/diagnostic information and is non-deployable |
 | Holm-adjusted interaction result | [`interactions.csv`](../artifacts/protocol_completion/07_aggregate/tables/interactions.csv) | repeated-bigram rate × model family | Matches after rounding; described as association heterogeneity, not causality |
-| K=10 H1–H5 adjusted associations | [`confirmatory_associations_K10.csv`](../artifacts/release_supplement/confirmatory_associations_K10.csv) | Seven pre-specified rows | Matches frozen Stage 1 sensitivities; Holm correction applies across the seven-row family |
+| K=10 H1–H5 adjusted association summary | [`hypothesis_associations_K10.csv`](../artifacts/release_supplement/hypothesis_associations_K10.csv) | Seven displayed rows | Matches frozen Stage 1 sensitivities; post-release Holm correction applies only across these rows, not the original 35-coefficient core family |
 
 ## Design and provenance claims
 

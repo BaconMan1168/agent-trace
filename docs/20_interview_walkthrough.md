@@ -65,7 +65,8 @@ held-out-model transfer.”
 
 The paired contrast quantifies that gap: scaffold transfer is about 0.068 ROC-AUC
 lower for combined logistic and 0.070 lower for HGB, with both 95% task-cluster
-intervals excluding zero.
+intervals excluding zero. This was a post-release exploratory comparison; its
+intervals are pointwise and unadjusted across supplemental contrasts.
 
 That result prevents the convenient but unsupported claim that model-agnostic
 features are automatically scaffold-agnostic. The modest and negative findings
@@ -75,8 +76,9 @@ validation remain necessary.
 
 ## 4:25–5:00 — Explain the compute choice and close
 
-“The entire study ran on Kaggle CPU for $0, with no GPU, LLM inference, or neural
-training.”
+“The frozen core and seven completion stages ran on Kaggle CPU. The small no-refit
+supplement ran locally on CPU from frozen outputs. Paid compute remained $0, with
+no GPU, LLM inference, or neural training.”
 
 A neural monitor was unnecessary because the estimand was the incremental value of
 interpretable structural telemetry. Logistic regression, HGB, grouped splits,
