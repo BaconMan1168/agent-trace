@@ -76,12 +76,21 @@ def verify_release(
 def _parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument(
+        "--manifest",
+        action="append",
+        type=Path,
+        help="Manifest to verify; repeat for multiple manifests",
+    )
     return parser.parse_args(argv)
 
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = _parse_args(argv)
-    result = verify_release(args.root)
+    result = verify_release(
+        args.root,
+        manifests=args.manifest if args.manifest else DEFAULT_MANIFESTS,
+    )
     print(json.dumps(result, indent=2, sort_keys=True))
     return 0 if result["verified"] else 1
 

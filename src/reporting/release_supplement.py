@@ -27,13 +27,13 @@ HYPOTHESIS_MAP = {
 }
 
 
-def confirmatory_association_summary(
+def hypothesis_association_summary(
     sensitivities: pd.DataFrame,
     *,
     checkpoint: int = 10,
     alpha: float = 0.05,
 ) -> pd.DataFrame:
-    """Expose the frozen primary association family with Holm adjustment."""
+    """Summarize seven frozen K=10 coefficients as a post-release Holm family."""
     required = {
         "checkpoint",
         "variant",
@@ -75,8 +75,10 @@ def confirmatory_association_summary(
     result["hypothesis_result"] = "inconclusive"
     result.loc[significant & matches, "hypothesis_result"] = "supports_expected_direction"
     result.loc[significant & ~matches, "hypothesis_result"] = "opposes_expected_direction"
+    result["analysis_role"] = "post_release_exploratory_summary"
     result["multiplicity_family"] = (
-        f"{len(result)} frozen K={checkpoint} base association tests"
+        f"{len(result)} displayed K={checkpoint} coefficients; "
+        "not the original 35-coefficient core family"
     )
     columns = [
         "checkpoint",
@@ -93,6 +95,7 @@ def confirmatory_association_summary(
         "holm_p_value",
         "n_observations",
         "n_clusters",
+        "analysis_role",
         "multiplicity_family",
     ]
     return result[columns].sort_values(["hypothesis", "term"], ignore_index=True)
@@ -215,10 +218,10 @@ def build_release_supplement(
         raise FileNotFoundError("missing frozen stage outputs: " + ", ".join(missing))
 
     output_dir.mkdir(parents=True, exist_ok=True)
-    association_path = output_dir / f"confirmatory_associations_K{checkpoint}.csv"
+    association_path = output_dir / f"hypothesis_associations_K{checkpoint}.csv"
     transfer_path = output_dir / f"transfer_metric_cis_K{checkpoint}.csv"
     transfer_difference_path = output_dir / f"transfer_kind_differences_K{checkpoint}.csv"
-    confirmatory_association_summary(
+    hypothesis_association_summary(
         pd.read_csv(sensitivity_path), checkpoint=checkpoint
     ).to_csv(association_path, index=False)
     transfer_predictions = pd.read_parquet(prediction_path)

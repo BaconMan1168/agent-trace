@@ -2,13 +2,13 @@ import numpy as np
 import pandas as pd
 
 from src.reporting.release_supplement import (
-    confirmatory_association_summary,
+    hypothesis_association_summary,
     paired_transfer_kind_differences,
     transfer_metric_intervals,
 )
 
 
-def test_confirmatory_summary_reports_supported_opposed_and_inconclusive_results():
+def test_hypothesis_summary_reports_supported_opposed_and_inconclusive_results():
     frame = pd.DataFrame(
         {
             "checkpoint": [10, 10, 10],
@@ -28,13 +28,15 @@ def test_confirmatory_summary_reports_supported_opposed_and_inconclusive_results
         }
     )
 
-    result = confirmatory_association_summary(frame)
+    result = hypothesis_association_summary(frame)
     statuses = result.set_index("term")["hypothesis_result"].to_dict()
 
     assert statuses["repeated_bigram_rate"] == "supports_expected_direction"
     assert statuses["context_actions_before_first_edit"] == "opposes_expected_direction"
     assert statuses["test_count"] == "inconclusive"
     assert result["holm_p_value"].between(0, 1).all()
+    assert result["analysis_role"].eq("post_release_exploratory_summary").all()
+    assert result["multiplicity_family"].str.contains("not the original").all()
 
 
 def _transfer_predictions() -> pd.DataFrame:
