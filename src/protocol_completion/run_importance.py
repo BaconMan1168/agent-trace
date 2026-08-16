@@ -40,19 +40,27 @@ def permute_family_by_cluster_blocks(
     """Jointly permute a family across equal-size task blocks."""
     if not columns:
         raise ValueError("at least one family column is required")
-    result = frame.copy()
+    columns = list(columns)
     grouped = [
-        group.sort_values("trajectory_id", kind="stable").index.to_numpy()
+        frame.index.get_indexer(
+            group.sort_values("trajectory_id", kind="stable").index
+        )
         for _, group in frame.groupby(group_column, sort=True)
     ]
     by_size: dict[int, list[np.ndarray]] = {}
-    for indices in grouped:
-        by_size.setdefault(len(indices), []).append(indices)
+    for positions in grouped:
+        by_size.setdefault(len(positions), []).append(positions)
+    source_columns = [frame[column].to_numpy(copy=False) for column in columns]
+    permuted_columns = [source.copy() for source in source_columns]
     for blocks in by_size.values():
         donor_order = rng.permutation(len(blocks))
         for recipient, donor_index in zip(blocks, donor_order):
             donor = blocks[int(donor_index)]
-            result.loc[recipient, list(columns)] = frame.loc[donor, list(columns)].to_numpy()
+            for source, permuted in zip(source_columns, permuted_columns):
+                permuted[recipient] = source[donor]
+    result = frame.copy()
+    for column, permuted in zip(columns, permuted_columns):
+        result[column] = permuted
     return result
 
 
