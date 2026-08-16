@@ -5,13 +5,13 @@
   "dataset": "nvidia/Open-SWE-Traces",
   "dataset_revision": "ad4805a5aa7de70d99cab0bb8f99b15304c76de0",
   "frozen_results_modified": false,
-  "git_commit": "ce50e815961d42a4f34e76de662663cb21dddaf1",
+  "git_commit": "5f56bb082bd545e6b3776e06f2b5886660946c28",
   "hosted_environment": "local",
   "models_refit": false,
   "outputs": {
-    "confirmatory_associations_K10.csv": {
-      "bytes": 1792,
-      "sha256": "896d62f5be01387b54f46057732c3f674e0e9e81a0c83ecd9796b7e359e3f90f"
+    "hypothesis_associations_K10.csv": {
+      "bytes": 2303,
+      "sha256": "8f0edfda88232c6a0dbe590df7f3ce26c0d7d9266902aec472c8a92d11c8f4be"
     },
     "transfer_kind_differences_K10.csv": {
       "bytes": 2894,
@@ -51,5 +51,5 @@
   },
   "split_seed": 131313,
   "stage": "release_supplement",
-  "timestamp_utc": "2026-08-16T11:06:48Z"
+  "timestamp_utc": "2026-08-16T11:42:10Z"
 }
