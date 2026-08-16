@@ -1,5 +1,10 @@
 # 09 — Repository and Reproducibility Specification
 
+> **Historical design record.** For the executed study's public evidence and
+> reproduction boundary, see
+> [`21_study_scope_and_deviations.md`](21_study_scope_and_deviations.md) and the
+> current [release status](../RELEASE_STATUS.json).
+
 ## 1. Final implementation structure
 
 ```text
@@ -157,7 +162,10 @@ Commit small final tables/figures where useful.
 - scratch decisions;
 - implementation checklists.
 
-Public research methods and results must still be independently reproducible from committed code/configuration.
+Public methods must remain inspectable from committed code/configuration. Results
+inspection and fresh computational replication are public; byte-identical
+historical replay is not claimed because core artifacts and checkpoints are not
+committed.
 
 ## 10. Smoke tests
 

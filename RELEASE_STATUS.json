@@ -26,8 +26,15 @@
   },
   "release_supplement": {
     "path": "artifacts/release_supplement/completion.json",
+    "analysis_role": "post_release_exploratory_summary_and_pointwise_transfer_contrasts",
+    "hosted_environment": "local_cpu",
     "models_refit": false,
     "frozen_results_modified": false
+  },
+  "compute_provenance": {
+    "frozen_core_and_stages_1_through_7": "kaggle_cpu",
+    "release_supplement": "local_cpu_from_frozen_outputs",
+    "paid_compute_usd": 0
   },
   "public_integrity_check": "python -m src.reporting.verify_release"
 }

@@ -1,5 +1,10 @@
 # 14 — Setup and Execution Checklist
 
+> **Historical execution checklist.** For the current public computational
+> replication route and its limits, use
+> [`12_kaggle_execution_runbook.md`](12_kaggle_execution_runbook.md) and
+> [`21_study_scope_and_deviations.md`](21_study_scope_and_deviations.md).
+
 ## What is already prepared
 
 - The dataset revision is pinned in `config/experiment.yaml`.
