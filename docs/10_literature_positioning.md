@@ -18,7 +18,7 @@ AgentStop predicts whether agent trajectories are likely to succeed using low-co
 - deterministic cross-scaffold structural features;
 - no token log-probabilities required;
 - task-clustered statistical inference;
-- explicit incremental value over static priors;
+- explicit incremental value over model family, scaffold, language, and category;
 - calibration and model/scaffold transportability.
 
 ### Fail-Fast, Restart-Smart — Wang et al. (2026)
@@ -71,7 +71,9 @@ It strengthens the motivation for testing context-before-edit and premature-comm
 
 Use:
 
-> AgentTrace studies whether simple, interpretable coding-agent telemetry adds early predictive value beyond task and agent priors, and whether those signals remain calibrated across model and scaffold shifts.
+> AgentTrace studies whether simple, interpretable coding-agent telemetry adds
+> early predictive value beyond model family, scaffold, language, and issue
+> category, and whether those signals remain calibrated across agent-domain shifts.
 
 Good secondary framing:
 

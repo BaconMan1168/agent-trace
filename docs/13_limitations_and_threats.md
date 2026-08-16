@@ -50,7 +50,7 @@ Mitigation:
 
 - task grouping;
 - covariate adjustment;
-- within-task comparisons;
+- planned within-task comparisons were not completed;
 - oracle task-complexity sensitivity.
 
 ## 8. Benchmark labels
@@ -74,3 +74,16 @@ Potential “saved actions/characters” are retrospective estimates, not measur
 ## 12. Free-compute reproducibility
 
 Kaggle/Colab quotas are external and may change. The methodological pipeline is CPU-light by design, but future platform policies are outside project control.
+
+## 13. Conditional uncertainty
+
+Cluster-bootstrap intervals quantify held-out task-cluster sampling uncertainty
+conditional on the frozen sample, group split, fitted models, and tuning procedure.
+They do not measure sensitivity to alternative sampling seeds, split assignments,
+or model-training seeds.
+
+## 14. Protocol deviations
+
+The frozen split was grouped but not stratified, within-task analysis was not run,
+and isotonic calibration was not compared. These and other scope boundaries are
+listed in [the study deviation record](21_study_scope_and_deviations.md).

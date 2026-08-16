@@ -18,7 +18,7 @@ Target:
 
 Group = `instance_id`.
 
-Use a deterministic grouped assignment that approximately preserves:
+Use a deterministic grouped assignment and audit the observed balance of:
 
 - outcome prevalence;
 - model family;
@@ -26,7 +26,10 @@ Use a deterministic grouped assignment that approximately preserves:
 - language;
 - category.
 
-Persist the split mapping and hash it.
+The frozen implementation randomly shuffles unique `instance_id` groups; it does
+not perform outcome/covariate stratification. Persist the split mapping, hash it,
+and save the observed balance audit. The historical public release did not retain
+that audit; see [the deviation record](21_study_scope_and_deviations.md).
 
 ## 3. Grouped cross-validation
 
@@ -104,7 +107,8 @@ Use:
 1. group-aware evaluation;
 2. model/scaffold/language/category covariates;
 3. reference patch complexity in offline inference sensitivity only;
-4. within-instance comparisons for tasks with success/failure variation;
+4. within-instance comparisons for tasks with success/failure variation when
+   available;
 5. cluster-robust uncertainty.
 
 ## 9. Within-task secondary analysis
@@ -116,6 +120,10 @@ For `instance_id`s with both resolved and unresolved sampled trajectories:
 - optionally fit a fixed-effect/matched formulation if stable.
 
 This is powerful because all static task characteristics are implicitly controlled, but the estimand applies only to tasks exhibiting outcome variation.
+
+**Release outcome:** this secondary analysis was not executed and is not used to
+support the published association claims. See
+[the deviation record](21_study_scope_and_deviations.md).
 
 ## 10. Domain-shift experiments
 

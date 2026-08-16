@@ -1,5 +1,7 @@
 # AgentTrace portfolio case study
 
+**Daniel Guirao** · Independent research project · August 2026 · Portfolio version 1.1.0
+
 ## Interpretable early-warning signals for coding-agent failure
 
 Coding-agent benchmarks usually report resolve rate: whether a final patch passes.
@@ -15,8 +17,9 @@ splits, or because task/model identity carries most of the signal. Raw PR-AUC ca
 also change when failure prevalence changes, making transfer comparisons look
 better or worse without a corresponding change in ranking quality.
 
-The study therefore focuses on incremental value beyond static priors rather than
-asking only whether a model can predict failure at all.
+The study therefore focuses on incremental value beyond four coarse static
+covariates—model family, scaffold, language, and issue category—rather than asking
+only whether a model can predict failure at all.
 
 ## The design
 
@@ -33,16 +36,20 @@ ablations, subgroup calibration, and model/scaffold/domain transfer tests.
 
 ## What the results show
 
-Telemetry adds little beyond static priors through K=10. By K=20–30, the paired
-improvement becomes consistent: K=30 combined logistic reaches ROC-AUC 0.629 and
-failure PR-AUC 0.705, while HGB reaches 0.644 and 0.718.
+Telemetry adds little beyond the four static covariates through K=10. By K=20–30,
+several pointwise paired intervals exclude no improvement: K=30 combined logistic
+reaches ROC-AUC 0.629 and failure PR-AUC 0.705, while HGB reaches 0.644 and 0.718.
+These intervals were not multiplicity-adjusted across all checkpoints and metrics.
 
 ![Incremental telemetry value](../artifacts/protocol_completion/07_aggregate/figures/incremental_value.svg)
 
-The improvement is real but operationally limited. K=30 HGB recalls 13.8% of
+The observed improvement is operationally limited. K=30 HGB recalls 13.8% of
 failures near 5% realized FPR and 22.9% near 10% realized FPR. At K=10,
 held-out-scaffold ROC-AUC falls to 0.547–0.576. A monitor trained in one scaffold
-should therefore not be assumed portable to another.
+should therefore not be assumed portable to another. In paired K=10 comparisons,
+scaffold-transfer ROC-AUC is 0.068 below held-out-model transfer for combined
+logistic (95% interval −0.092 to −0.044) and 0.070 below it for HGB
+(−0.094 to −0.044).
 
 ![Transfer matrix](../artifacts/protocol_completion/07_aggregate/figures/transfer_K10.svg)
 
@@ -50,6 +57,12 @@ No single behavioral family explains performance. At K=10, context exploration,
 output volume, and action diversity have the largest grouped HGB permutation
 importance, but even the largest ablation loss is only 0.006 failure PR-AUC.
 These are predictive dependencies, not causal effects.
+
+The pre-specified K=10 association checks also resist a one-sided success story.
+H1 is contradicted, H2 and H4 are inconclusive, H3 is supported for repeated
+bigrams but not file churn, and H5 has the expected direction with a practically
+tiny odds ratio. The project reports those outcomes rather than retrofitting the
+hypotheses.
 
 ![Grouped permutation importance](../artifacts/protocol_completion/07_aggregate/figures/hgb_importance_K10.svg)
 
@@ -82,4 +95,7 @@ structure, not whether a larger neural monitor could absorb trajectory text.
 - [GitHub presentation notebook](../notebooks/01_results.ipynb)
 - [Final report](17_final_report.md)
 - [Claim audit](18_claim_audit.md)
+- [Study scope and deviations](21_study_scope_and_deviations.md)
+- [Current release status](../RELEASE_STATUS.json)
+- [Frozen-evidence supplement](../artifacts/release_supplement/)
 - [Compact figures and tables](../artifacts/protocol_completion/07_aggregate/)

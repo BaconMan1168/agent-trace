@@ -2,11 +2,11 @@
 
 ## 1. Study objective
 
-AgentTrace measures whether **structural, observable behavior in an early coding-agent trajectory prefix** adds information about eventual task resolution beyond static task/agent priors.
+AgentTrace measures whether **structural, observable behavior in an early coding-agent trajectory prefix** adds information about eventual task resolution beyond four coarse categorical covariates: model family, scaffold, language, and issue category.
 
 It deliberately separates:
 
-- **static priors** — known before execution;
+- **coarse static covariates** — known before execution;
 - **online prefix telemetry** — observed by action K;
 - **oracle/post-hoc information** — available only from the benchmark solution or completed run.
 
@@ -16,7 +16,8 @@ Only the first two may enter a deployment-facing predictor.
 
 ### RQ1 — Incremental value
 
-Does early behavioral telemetry improve held-out success/failure prediction over static task/model/scaffold priors?
+Does early behavioral telemetry improve held-out success/failure prediction over
+model family, scaffold, language, and issue category?
 
 Primary contrast:
 

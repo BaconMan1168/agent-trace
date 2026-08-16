@@ -1,18 +1,21 @@
 # AgentTrace final report
 
+**Daniel Guirao** · Independent research project · August 2026 · Portfolio version 1.1.0
+
 ## Abstract
 
 AgentTrace asks whether inexpensive, model-agnostic structural telemetry can warn
-about coding-agent failure before a run ends, beyond what is already known about
-the task, model family, and agent scaffold. The study uses 20,000 labeled
+about coding-agent failure before a run ends, beyond model family, scaffold,
+language, and issue category. The study uses 20,000 labeled
 Open-SWE-Traces trajectories across four model × scaffold domains and evaluates
 fixed online prefixes at K = 3, 5, 10, 20, and 30 observable actions. All repeated
 trajectories for an `instance_id` remain grouped during splitting and uncertainty
 estimation.
 
-Telemetry adds little beyond static priors through K=10, but its incremental value
-becomes clear by K=20–30. At K=30, combined logistic reaches ROC-AUC 0.629 and
-failure PR-AUC 0.705; a nonlinear HGB benchmark reaches 0.644 and 0.718. These are
+Telemetry adds little beyond those four static covariates through K=10, but its
+incremental value becomes clear by K=20–30. At K=30, combined logistic reaches
+ROC-AUC 0.629 and failure PR-AUC 0.705; a nonlinear HGB benchmark reaches 0.644
+and 0.718. These are
 moderate, not decisive, discrimination levels. Low-false-positive-rate recall
 remains limited, and performance weakens under scaffold/domain transfer. The
 result is therefore evidence for useful signal emergence—not a production-ready
@@ -28,14 +31,16 @@ supervisor.
 
 The research question is: **which model-agnostic behavioral telemetry signals
 predict eventual coding-agent success early in a run, how much value do they add
-beyond task/model priors, and how well do those signals generalize across models
-and agent scaffolds?**
+beyond model family, scaffold, language, and issue category, and how well do those
+signals generalize across agent domains?**
 
 The defensible contribution is a controlled study of incremental predictive value,
 calibration, low-FPR utility, and transportability. It is not a claim to introduce
 early failure prediction itself. The positioning and closest prior work are
 documented in [the literature review](10_literature_positioning.md) and
-[bibliography](../CITATIONS.md).
+[bibliography](../CITATIONS.md). The
+[study scope and deviation record](21_study_scope_and_deviations.md) reconciles the
+planned and executed analyses.
 
 ## Dataset
 
@@ -79,9 +84,9 @@ total:
 
 | Model | Information used | Role |
 |---|---|---|
-| Prevalence | Training-set success rate | Non-discriminating reference |
-| Static logistic | Model family, scaffold, language, category, and initial task information | What is predictable before behavior begins |
-| Telemetry logistic | Online-safe prefix telemetry only | Behavioral signal without static priors |
+| Prevalence | Constant score fitted on training data and calibrated on validation data | Non-discriminating reference |
+| Static logistic | Model family, scaffold, language, and issue category | Coarse information available before behavior begins |
+| Telemetry logistic | Online-safe prefix telemetry only | Behavioral signal without the four static covariates |
 | Combined logistic | Static features plus telemetry | Primary test of incremental telemetry value |
 | HGB | The same online-safe combined information | CPU-only nonlinear benchmark |
 
@@ -127,7 +132,7 @@ they do not revise the 25 core models.
 
 | Workflow component | What it does | Question it answers |
 |---|---|---|
-| **Frozen core** | Deterministic sample, event parsing, fixed-prefix feature construction, `instance_id`-grouped models, and 74,605 frozen predictions | Is there leakage-safe predictive signal beyond static priors? |
+| **Frozen core** | Deterministic sample, event parsing, fixed-prefix feature construction, `instance_id`-grouped models, and 74,605 frozen predictions | Is there leakage-safe predictive signal beyond the four static covariates? |
 | **Stage 1 — Evaluation** | Task-clustered confidence intervals, calibration, subgroups, low-FPR recall, retrospective lead time, and error cases | How uncertain, calibrated, heterogeneous, and operationally useful is the frozen result? |
 | **Stage 2 — Transfer** | Held-out model, scaffold, and model × scaffold domain evaluation | Does the signal transport to a different agent setting? |
 | **Stage 3 — Ablation** | Retrain after removing each feature family | Can the remaining features compensate for the removed family? |
@@ -146,7 +151,7 @@ causality.
 
 ## Results
 
-### Telemetry adds little at K=3–10 and becomes consistent at K=20–30
+### Telemetry adds little at K=3–10; pointwise evidence appears at K=20–30
 
 At K=10, combined logistic improves over static logistic by 0.0091 ROC-AUC
 (95% paired task-cluster bootstrap interval −0.0024 to 0.0197) and 0.0106 failure
@@ -160,9 +165,12 @@ and failure-PR-AUC improvements are 0.0302 and 0.0370, while Brier falls by
 0.0049 (candidate-minus-reference interval −0.0073 to −0.0025). All three
 intervals exclude zero. Lower Brier score and log loss are better throughout.
 
-This timing is central to the result: telemetry is not a strong replacement for
-static priors in the first few actions. Its incremental value becomes consistent
-only after approximately 20–30 observable actions have accumulated.
+This timing is central to the result: telemetry adds little to the four static
+covariates in the first few actions. Its pointwise paired intervals exclude zero
+for several metrics after approximately 20–30 observable actions have accumulated.
+The intervals were not multiplicity-adjusted across five checkpoints and four
+metrics, so the exact emergence checkpoint is descriptive rather than a
+familywise-confirmed boundary.
 
 ![Incremental telemetry value](../artifacts/protocol_completion/07_aggregate/figures/incremental_value.svg)
 
@@ -216,13 +224,20 @@ describe predictive dependence and compensation, not causal feature effects.
 
 ![Feature-family ablations](../artifacts/protocol_completion/07_aggregate/figures/ablation_K10.svg)
 
-### Scaffold transfer is the primary generalization weakness
+### Scaffold transfer has the weakest paired transfer performance
 
 At K=10, held-out-model ROC-AUC ranges from 0.580 to 0.606 across the two model
 directions. Held-out-scaffold ROC-AUC is lower: 0.547–0.576. Leave-one-domain-out
 ROC-AUC ranges from 0.562 to 0.606 for combined logistic and 0.562 to 0.600 for
 HGB. Failure PR-AUC varies more widely because target failure prevalence changes,
 so it must not be compared across domains in isolation.
+
+The frozen-prediction release supplement adds 1,000-draw task-cluster intervals
+and paired transfer-kind comparisons. At K=10, scaffold-transfer ROC-AUC is 0.068
+lower than held-out-model transfer for combined logistic (95% paired interval
+−0.092 to −0.044) and 0.070 lower for HGB (−0.094 to −0.044). Relative to
+leave-one-domain-out transfer, it is 0.038 lower for combined logistic
+(−0.060 to −0.017) and 0.049 lower for HGB (−0.069 to −0.029).
 
 The asymmetry matters. A monitor trained in one scaffold/domain should not be
 assumed portable to another merely because its features are model-agnostic.
@@ -254,6 +269,18 @@ stronger signal when future information is deliberately introduced. The
 future-mutation invariant also passed, confirming that changing post-prefix events
 does not alter frozen prefix features.
 
+The seven-feature K=10 adjusted association family is now public in the frozen
+evidence supplement, with Holm correction across the seven tests. H1 is contradicted
+at this checkpoint: more context actions before the first edit are associated with
+lower resolution odds (OR 0.895, 95% CI 0.859–0.934; adjusted p < 0.00001), which
+may reflect residual task difficulty or struggle rather than a harmful effect of
+context gathering. H2 is inconclusive for test count and test-after-edit. H3 is
+supported for repeated bigrams (OR 0.935, 0.902–0.969; adjusted p=0.0014) but not
+for repeated-file edit churn. H4 is inconclusive for error rate. H5 matches the
+expected direction for edit-before-read, but the estimated odds ratio of 0.996
+(0.994–0.998; adjusted p=0.00014) is practically tiny. These are observational
+associations, not interventions.
+
 Of five pre-specified behavior × model/scaffold interactions, only repeated-bigram
 rate × model family survives Holm correction (adjusted p=0.0078; interaction odds
 ratio 1.10, 95% CI 1.04–1.17). This is evidence of association heterogeneity, not
@@ -267,15 +294,15 @@ non-deployable; it is diagnostic evidence about confounding, not an online model
 ## Discussion
 
 Five interpretations organize the evidence. First, telemetry adds little at
-K=3–10: early actions provide too little behavioral history for a consistent gain
-over static task and agent priors. Second, incremental value becomes consistent at
-K=20–30, supporting moderate signal emergence rather than immediate warning.
-Third, HGB's advantage over combined logistic is real but modest, suggesting some
+K=3–10: early actions provide too little behavioral history for a clear gain over
+the four coarse static covariates. Second, pointwise incremental evidence becomes
+clear at K=20–30, supporting moderate signal emergence rather than immediate warning.
+Third, HGB's advantage over combined logistic is modest, suggesting some
 useful nonlinearity without a high predictive ceiling. Fourth, limited recall near
 5% and 10% FPR constrains operational use even where aggregate ranking and
-calibration look reasonable. Fifth, held-out-scaffold performance is the primary
-generalization weakness, so model-agnostic features should not be mistaken for a
-scaffold-invariant monitor.
+calibration look reasonable. Fifth, held-out-scaffold performance is the clearest
+observed generalization weakness, so model-agnostic features should not be mistaken
+for a scaffold-invariant monitor.
 
 Together, the ablations, permutation importance, controls, confirmation checks,
 and transfer tests support a narrow conclusion: structural telemetry contains
@@ -303,6 +330,14 @@ monitoring, and an explicit intervention cost model.
 8. Assistant-content characters were not retained by the frozen ETL, and
    unknown-label covariates were not persisted; the audit records both limitations
    rather than reconstructing them after the core was frozen.
+9. The static baseline is limited to model family, scaffold, language, and issue
+   category; it is not a comprehensive task-difficulty model.
+10. The grouped split was deterministic but not stratified, and the historical
+    public release did not retain a split-balance table.
+11. Within-task centered analysis and isotonic-calibration sensitivity were planned
+    but not executed.
+12. Bootstrap intervals are conditional on one frozen sample and group split and
+    do not quantify alternative-seed sensitivity.
 
 ## Reproducibility and data availability
 
@@ -323,6 +358,12 @@ records 34 complete requirements and four then-pending manual/reporting gates. T
 later download confirmation and reporting commits are external completion evidence;
 the historical marker is not rewritten.
 
+[`RELEASE_STATUS.json`](../RELEASE_STATUS.json) records completion of the later
+notebook, report, and Git-finalization gates. The separate
+[release supplement](../artifacts/release_supplement/) publishes the K=10
+confirmatory association family and transfer uncertainty derived from frozen stage
+outputs without refitting models or modifying historical Stage 7 artifacts.
+
 Raw trajectories, prefix tables, predictions, fitted objects, per-fit runs, and ZIP
 checkpoints remain ignored and are not part of the public release. Only compact
 release tables, figures, audit metadata, documentation, and the output-free
@@ -334,10 +375,16 @@ licensing terms.
 
 Reviewers can install `requirements-results.txt` and open
 [`notebooks/01_results.ipynb`](../notebooks/01_results.ipynb). The notebook reads
-only the committed `07_aggregate` tables and figures; it does not run ETL, fitting,
-bootstrap, permutation, or new analysis, and its figures render without execution.
+only the committed aggregate release, frozen-evidence supplement, and current
+release-status overlay; it does not run ETL, fitting, bootstrap, permutation, or
+new analysis, and its figures render without execution. Reviewers can verify all
+22 committed research outputs with:
 
-### Full experimental reproduction
+```bash
+python -m src.reporting.verify_release
+```
+
+### Computational replication
 
 Researchers should use Kaggle CPU with dataset revision
 `ad4805a5aa7de70d99cab0bb8f99b15304c76de0`, sample seed `20260813`, and split
@@ -345,14 +392,19 @@ seed `131313`. The [core runbook](12_kaggle_execution_runbook.md),
 [frozen-boundary addendum](15_protocol_completion_addendum.md), and
 [one-cell-per-stage completion runbook](16_protocol_completion_kaggle_runbook.md)
 define the immutable markers, execution order, download gates, and checksum
-verification. Full fitting is intentionally not part of the portfolio quickstart.
+verification. A clean clone does not contain the historical raw data, frozen
+intermediates, predictions, fitted objects, or checkpoint ZIPs, so byte-identical
+historical replay from committed files alone is not claimed. Full fitting is
+intentionally not part of the portfolio quickstart.
 
 ## Conclusion
 
-Cheap structural telemetry contains reproducible information about eventual
-coding-agent failure, but the signal emerges gradually and transfers imperfectly.
+Under the frozen configuration, cheap structural telemetry contains repeatable
+information about eventual coding-agent failure, but the signal emerges gradually
+and transfers imperfectly.
 The strongest defensible claim is that behavior adds moderate predictive value
-beyond static task/agent priors by approximately 20–30 observable actions. The
+beyond model family, scaffold, language, and issue category by approximately
+20–30 observable actions. The
 strongest caution is equally important: low-FPR sensitivity and cross-scaffold
 transportability remain limiting, so this monitor is not a universal stopping
 policy.

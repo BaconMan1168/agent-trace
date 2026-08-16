@@ -1,5 +1,10 @@
 # 15 — Frozen Protocol-Completion Addendum
 
+> **Historical plan:** statuses below were frozen before protocol-completion
+> execution. For current portfolio status and planned-to-executed reconciliation,
+> see [`RELEASE_STATUS.json`](../RELEASE_STATUS.json) and
+> [`21_study_scope_and_deviations.md`](21_study_scope_and_deviations.md).
+
 **Frozen on:** 2026-08-15  
 **Base commit:** `2779fa2`  
 **Purpose:** complete pre-specified analyses without changing the completed core experiment.

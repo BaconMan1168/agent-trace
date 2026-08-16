@@ -8,7 +8,7 @@ The final project should answer, in order:
 2. How were heterogeneous traces normalized without an LLM?
 3. Which early behaviors differ between outcomes?
 4. Which survive task/agent adjustment?
-5. How much does telemetry add beyond static priors?
+5. How much does telemetry add beyond the four coarse static covariates?
 6. How early does the signal emerge?
 7. Does the signal remain calibrated under model/scaffold shift?
 8. What failures are structurally invisible?

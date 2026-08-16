@@ -89,7 +89,9 @@ Template 1:
 
 Template 2:
 
-> Quantified cross-model/scaffold failure signals using task-clustered logistic inference, bootstrapping, calibrated sklearn models, and feature ablations; **[insert reproduced result only]**.
+> Showed that structural telemetry adds measurable failure-prediction value after
+> 20–30 actions, while task-clustered transfer tests identified substantially weaker
+> cross-scaffold ranking performance.
 
 ## 5. What will make it look strong
 

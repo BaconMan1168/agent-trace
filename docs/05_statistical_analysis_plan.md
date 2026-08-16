@@ -1,5 +1,11 @@
 # 05 — Statistical Analysis Plan
 
+> **Historical plan:** the executed scope and deviations are recorded in
+> [`21_study_scope_and_deviations.md`](21_study_scope_and_deviations.md). In the
+> public release, H1–H5 are a seven-test K=10 Holm-corrected association family;
+> H6 uses pointwise paired intervals across checkpoint/metric combinations rather
+> than a familywise omnibus test.
+
 ## 1. Separate description, inference, and prediction
 
 AgentTrace should not blur these questions:

@@ -1,5 +1,9 @@
 # 06 — Predictive Modeling Plan
 
+> **Historical plan:** sigmoid calibration was used throughout the frozen study;
+> the optional isotonic comparison was not executed. See
+> [`21_study_scope_and_deviations.md`](21_study_scope_and_deviations.md).
+
 ## 1. Target
 
 At each fixed checkpoint K, estimate:
