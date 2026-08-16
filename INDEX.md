@@ -24,6 +24,9 @@ This repository is intentionally organized so a coding agent can implement it se
 18. **`docs/15_protocol_completion_addendum.md`** — frozen core boundary and requirement-status matrix.
 19. **`docs/16_protocol_completion_kaggle_runbook.md`** — one-cell-per-stage completion workflow.
 20. **`docs/17_final_report.md`** — final methods, results, limitations, and reproducibility report.
+21. **`docs/18_claim_audit.md`** — claim-by-claim mapping to compact aggregate evidence.
+22. **`docs/19_portfolio_case_study.md`** — concise portfolio narrative and verified resume bullets.
+23. **`docs/20_interview_walkthrough.md`** — timed five-minute explanation and follow-up questions.
 
 For a runnable visual walkthrough, use **`notebooks/01_results.ipynb`**. It reads
 only the committed compact aggregate release and performs no model fitting.

@@ -75,6 +75,8 @@ refitting them.
   and interpretation.
 - [Claim audit](docs/18_claim_audit.md) — numerical statements mapped to committed
   aggregate evidence.
+- [Portfolio case study](docs/19_portfolio_case_study.md) and
+  [five-minute interview walkthrough](docs/20_interview_walkthrough.md).
 - [Seven SVG figures](artifacts/protocol_completion/07_aggregate/figures/) and
   [ten compact tables](artifacts/protocol_completion/07_aggregate/tables/).
 - [Frozen protocol boundary](docs/15_protocol_completion_addendum.md) and
